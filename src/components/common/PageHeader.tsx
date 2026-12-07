@@ -23,19 +23,19 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        'flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-5 border-b border-[#E4E7EC]',
+        'flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-5 border-b border-[#E2E8F0]',
         className
       )}
     >
       <div>
         <div className="flex items-center gap-2.5 flex-wrap">
-          <h1 className="text-xl sm:text-2xl lg:text-[28px] font-extrabold text-[#17212B] tracking-tight leading-snug">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[#0F172A] tracking-tight leading-snug">
             {title}
           </h1>
           {displayBadge}
         </div>
         {description && (
-          <p className="text-xs sm:text-sm text-[#667085] mt-1 font-normal max-w-3xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#64748B] mt-1 font-normal max-w-3xl leading-relaxed">
             {description}
           </p>
         )}

@@ -8,18 +8,22 @@ export default {
     extend: {
       colors: {
         gov: {
-          navy: '#0F2747',
-          blue: '#1769AA',
-          'blue-light': '#EBF3FA',
-          green: '#16865B',
-          'green-light': '#E8F5EF',
-          bg: '#F5F7FA',
-          text: '#17212B',
-          muted: '#667085',
-          border: '#E4E7EC',
+          primary: '#14532D',
+          secondary: '#166534',
+          accent: '#F59E0B',
+          'light-green': '#DCFCE7',
+          bg: '#F8FAFC',
+          text: '#0F172A',
+          muted: '#64748B',
+          border: '#E2E8F0',
+          navy: '#14532D',
+          blue: '#166534',
+          'blue-light': '#DCFCE7',
+          green: '#166534',
+          'green-light': '#DCFCE7',
           warning: '#F59E0B',
-          danger: '#DC3545',
-          success: '#198754',
+          danger: '#DC2626',
+          success: '#16A34A',
         }
       },
       fontFamily: {
@@ -29,4 +33,3 @@ export default {
   },
   plugins: [],
 }
-

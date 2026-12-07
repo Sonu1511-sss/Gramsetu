@@ -11,8 +11,8 @@ export function Card({ children, className, hoverEffect = false, ...props }: Car
   return (
     <div
       className={cn(
-        'bg-white rounded-xl border border-[#E4E7EC] shadow-[0_1px_3px_rgba(16,24,40,0.05)] transition-all duration-200',
-        hoverEffect && 'hover:shadow-[0_4px_16px_rgba(16,24,40,0.08)] hover:border-gray-300',
+        'bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200',
+        hoverEffect && 'hover:shadow-[0_6px_18px_rgba(15,23,42,0.06)] hover:border-[#CBD5E1]',
         className
       )}
       {...props}
@@ -30,7 +30,7 @@ export function CardHeader({
   return (
     <div
       className={cn(
-        'p-5 sm:p-6 border-b border-[#F2F4F7] flex flex-col sm:flex-row sm:items-center justify-between gap-3',
+        'px-5 py-4 sm:px-6 border-b border-[#F1F5F9] flex flex-col sm:flex-row sm:items-center justify-between gap-3',
         className
       )}
       {...props}
@@ -47,7 +47,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn('text-base sm:text-lg font-bold text-[#17212B] tracking-tight', className)}
+      className={cn('text-base font-bold text-[#0F172A] tracking-tight', className)}
       {...props}
     >
       {children}
@@ -61,7 +61,7 @@ export function CardDescription({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn('text-xs text-[#667085] mt-0.5', className)} {...props}>
+    <p className={cn('text-xs text-[#64748B] mt-0.5', className)} {...props}>
       {children}
     </p>
   );
@@ -87,7 +87,7 @@ export function CardFooter({
   return (
     <div
       className={cn(
-        'p-4 sm:px-6 bg-[#FAFAFC] border-t border-[#F2F4F7] rounded-b-xl flex items-center justify-between',
+        'px-5 py-3.5 sm:px-6 bg-[#F8FAFC] border-t border-[#E2E8F0] rounded-b-xl flex items-center justify-between',
         className
       )}
       {...props}
@@ -96,4 +96,3 @@ export function CardFooter({
     </div>
   );
 }
-

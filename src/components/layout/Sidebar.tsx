@@ -1,29 +1,44 @@
-import { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
-  Users,
-  MessageSquareText,
-  FolderGit2,
-  Calendar,
-  AlertCircle,
-  Award,
-  HardHat,
+  PieChart,
   MapPin,
+  Grid,
+  Users,
+  UserCheck,
+  Home,
+  Briefcase,
+  Megaphone,
+  MessageSquareText,
+  AlertCircle,
+  Calendar,
+  Award,
+  FolderGit2,
+  HardHat,
+  IndianRupee,
+  BookOpen,
+  Network,
+  GraduationCap,
+  Sprout,
+  Store,
   FileText,
+  Image,
   BarChart3,
-  BrainCircuit,
+  Bot,
   Bell,
+  ShieldCheck,
+  History,
   Settings,
+  UserCircle2,
   X,
-  Building2,
   ChevronLeft,
   ChevronRight,
-  ShieldCheck,
-  LogOut
+  LogOut,
+  Globe
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useLanguage } from '../../hooks/useLanguage';
+import { useDemoData } from '../../context/DemoDataContext';
 import { UserRole } from '../../types';
 
 interface SidebarProps {
@@ -33,260 +48,290 @@ interface SidebarProps {
   onToggleCollapse?: () => void;
 }
 
+interface NavItem {
+  name: string;
+  nameHindi: string;
+  path: string;
+  icon: any;
+  roles?: UserRole[];
+  badge?: string;
+  badgeTone?: 'green' | 'amber' | 'red' | 'blue';
+}
+
 interface NavSection {
   title: string;
   titleHindi: string;
-  items: {
-    name: string;
-    nameHindi: string;
-    path: string;
-    icon: any;
-    allowedRoles?: UserRole[];
-    badge?: string;
-    badgeVariant?: 'blue' | 'green' | 'amber' | 'red' | 'purple';
-  }[];
+  items: NavItem[];
 }
 
 export function Sidebar({ isOpen, onClose, isCollapsed = false, onToggleCollapse }: SidebarProps) {
   const { currentUser, logout } = useAuth();
   const { lang } = useLanguage();
+  const { villageConfig, complaints, notifications } = useDemoData();
   const navigate = useNavigate();
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
-    if (onClose) onClose();
-  };
+  const openComplaintsCount = complaints.filter(
+    (c) => c.status !== 'Resolved' && c.status !== 'Closed'
+  ).length;
+  const unreadNotifCount = notifications.filter((n) => !n.isRead).length;
+
+  const adminRoles: UserRole[] = ['super_admin', 'sarpanch', 'up_sarpanch', 'secretary', 'block_officer'];
+  const staffRoles: UserRole[] = [
+    'super_admin',
+    'sarpanch',
+    'up_sarpanch',
+    'panch',
+    'secretary',
+    'sahayak_secretary',
+    'gram_rojgar_sahayak',
+    'kotwar',
+    'mate',
+    'block_officer'
+  ];
 
   const navSections: NavSection[] = [
     {
-      title: 'MAIN',
-      titleHindi: 'मुख्य',
+      title: 'Overview',
+      titleHindi: 'मुख्य अवलोकन',
       items: [
+        { name: 'Dashboard', nameHindi: 'डैशबोर्ड', path: '/dashboard', icon: LayoutDashboard },
         {
-          name: 'Dashboard',
-          nameHindi: 'डैशबोर्ड',
-          path: '/',
-          icon: LayoutDashboard
+          name: 'Analytics',
+          nameHindi: 'एनालिटिक्स',
+          path: '/analytics',
+          icon: PieChart,
+          roles: ['super_admin', 'sarpanch', 'up_sarpanch', 'secretary', 'block_officer', 'panch']
         }
       ]
     },
     {
-      title: 'PANCHAYAT',
-      titleHindi: 'पंचायत प्रशासन',
+      title: 'Panchayat Management',
+      titleHindi: 'पंचायत प्रबंधन',
       items: [
+        { name: 'Village Profile', nameHindi: 'ग्राम प्रोफ़ाइल', path: '/village', icon: MapPin },
+        { name: 'Wards', nameHindi: 'वार्ड प्रबंधन', path: '/wards', icon: Grid },
+        { name: 'Panchayat Members', nameHindi: 'पंचायत सदस्य', path: '/members', icon: Users },
         {
-          name: 'Members & Staff',
-          nameHindi: 'सदस्य एवं स्टाफ',
-          path: '/members',
-          icon: Users,
-          allowedRoles: ['sarpanch', 'up_sarpanch', 'secretary', 'operator', 'technical_assistant']
+          name: 'Citizens',
+          nameHindi: 'नागरिक प्रबंधन',
+          path: '/citizens',
+          icon: UserCheck,
+          roles: staffRoles
         },
         {
-          name: 'Village Information',
-          nameHindi: 'ग्राम प्रोफाइल व वार्ड',
-          path: '/village',
-          icon: MapPin
+          name: 'Households',
+          nameHindi: 'परिवार रजिस्टर',
+          path: '/households',
+          icon: Home,
+          roles: ['super_admin', 'sarpanch', 'up_sarpanch', 'secretary', 'sahayak_secretary', 'kotwar', 'panch']
+        },
+        {
+          name: 'Staff',
+          nameHindi: 'पंचायत स्टाफ',
+          path: '/staff',
+          icon: Briefcase,
+          roles: staffRoles
         }
       ]
     },
     {
-      title: 'DEVELOPMENT',
-      titleHindi: 'विकास कार्य',
+      title: 'Governance',
+      titleHindi: 'शासन एवं सेवाएं',
       items: [
         {
-          name: 'Projects',
-          nameHindi: 'विकास कार्य निगरानी',
-          path: '/projects',
-          icon: FolderGit2,
-          badge: '12',
-          badgeVariant: 'green'
+          name: 'Gram Informer',
+          nameHindi: 'ग्राम इन्फॉर्मर (कोटवार)',
+          path: '/gram-informer',
+          icon: Megaphone,
+          badge: 'Live',
+          badgeTone: 'amber'
         },
-        {
-          name: 'Workers & Attendance',
-          nameHindi: 'श्रमिक व उपस्थिति',
-          path: '/workers',
-          icon: HardHat,
-          allowedRoles: ['sarpanch', 'up_sarpanch', 'secretary', 'gram_rojgar_sahayak', 'operator', 'technical_assistant']
-        },
-        {
-          name: 'Gram Sabha',
-          nameHindi: 'ग्राम सभा व बैठकें',
-          path: '/meetings',
-          icon: Calendar,
-          badge: '15 Nov',
-          badgeVariant: 'amber'
-        }
-      ]
-    },
-    {
-      title: 'CITIZEN SERVICES',
-      titleHindi: 'नागरिक सेवाएं',
-      items: [
+        { name: 'Notices', nameHindi: 'सूचनाएं', path: '/notices', icon: MessageSquareText },
         {
           name: 'Complaints',
-          nameHindi: 'नागरिक शिकायतें',
+          nameHindi: 'शिकायत निवारण',
           path: '/complaints',
           icon: AlertCircle,
-          badge: '16',
-          badgeVariant: 'red'
+          badge: String(openComplaintsCount),
+          badgeTone: 'red'
         },
-        {
-          name: 'Government Schemes',
-          nameHindi: 'शासकीय योजनाएं',
-          path: '/schemes',
-          icon: Award
-        }
+        { name: 'Gram Sabha', nameHindi: 'ग्राम सभा', path: '/meetings', icon: Calendar },
+        { name: 'Government Schemes', nameHindi: 'शासकीय योजनाएं', path: '/schemes', icon: Award }
       ]
     },
     {
-      title: 'REPORTS',
-      titleHindi: 'रिपोर्ट्स व विश्लेषण',
+      title: 'Development',
+      titleHindi: 'विकास एवं वित्त',
       items: [
+        { name: 'Development Works', nameHindi: 'विकास कार्य', path: '/projects', icon: FolderGit2 },
         {
-          name: 'Reports & Analytics',
-          nameHindi: 'रिपोर्ट्स व ऑडिट',
+          name: 'Field Workers',
+          nameHindi: 'फील्ड वर्कर एवं मेट',
+          path: '/workers',
+          icon: HardHat,
+          roles: ['super_admin', 'sarpanch', 'up_sarpanch', 'secretary', 'gram_rojgar_sahayak', 'mate', 'panch', 'block_officer']
+        },
+        { name: 'Financial Transparency', nameHindi: 'वित्तीय पारदर्शिता', path: '/finance', icon: IndianRupee }
+      ]
+    },
+    {
+      title: 'Village Ecosystem',
+      titleHindi: 'ग्राम इकोसिस्टम',
+      items: [
+        { name: 'Village Directory', nameHindi: 'ग्राम निर्देशिका', path: '/directory', icon: BookOpen },
+        { name: 'Professional Network', nameHindi: 'प्रोफेशनल नेटवर्क', path: '/professionals', icon: Network },
+        { name: 'Career Guidance', nameHindi: 'करियर मार्गदर्शन', path: '/career-guidance', icon: GraduationCap },
+        { name: 'Farmer Portal', nameHindi: 'किसान पोर्टल', path: '/farmer-portal', icon: Sprout },
+        { name: 'Local Businesses', nameHindi: 'स्थानीय व्यापार', path: '/businesses', icon: Store }
+      ]
+    },
+    {
+      title: 'Resources',
+      titleHindi: 'संसाधन एवं रिपोर्ट',
+      items: [
+        { name: 'Documents', nameHindi: 'दस्तावेज़ अभिलेख', path: '/documents', icon: FileText },
+        { name: 'Gallery', nameHindi: 'ग्राम गैलरी', path: '/gallery', icon: Image },
+        {
+          name: 'Reports',
+          nameHindi: 'रिपोर्ट्स',
           path: '/reports',
           icon: BarChart3,
-          allowedRoles: ['sarpanch', 'up_sarpanch', 'secretary', 'technical_assistant', 'operator']
+          roles: ['super_admin', 'sarpanch', 'up_sarpanch', 'secretary', 'sahayak_secretary', 'gram_rojgar_sahayak', 'block_officer']
         },
-        {
-          name: 'AI Intelligence',
-          nameHindi: 'एआई इंटेलिजेंस',
-          path: '/ai-intelligence',
-          icon: BrainCircuit,
-          badge: 'AI',
-          badgeVariant: 'purple'
-        }
+        { name: 'AI Assistant', nameHindi: 'एआई सहायक', path: '/ai-assistant', icon: Bot, badge: 'Demo', badgeTone: 'green' }
       ]
     },
     {
-      title: 'SYSTEM',
-      titleHindi: 'सिस्टम',
+      title: 'Administration',
+      titleHindi: 'प्रशासन व सेटिंग्स',
       items: [
         {
-          name: 'Notices & Circulars',
-          nameHindi: 'सूचनाएं व परिपत्र',
-          path: '/notices',
-          icon: MessageSquareText
-        },
-        {
-          name: 'Documents',
-          nameHindi: 'दस्तावेज़ अभिलेख',
-          path: '/documents',
-          icon: FileText
-        },
-        {
           name: 'Notifications',
-          nameHindi: 'सूचनाएं',
+          nameHindi: 'सूचना केंद्र',
           path: '/notifications',
-          icon: Bell
+          icon: Bell,
+          badge: unreadNotifCount > 0 ? String(unreadNotifCount) : undefined,
+          badgeTone: 'blue'
         },
         {
-          name: 'Settings',
-          nameHindi: 'सेटिंग्स',
-          path: '/settings',
-          icon: Settings
-        }
+          name: 'Roles and Permissions',
+          nameHindi: 'रोल व अनुमतियां',
+          path: '/roles',
+          icon: ShieldCheck,
+          roles: adminRoles
+        },
+        {
+          name: 'Audit Logs',
+          nameHindi: 'ऑडिट लॉग',
+          path: '/audit-logs',
+          icon: History,
+          roles: adminRoles
+        },
+        { name: 'My Profile', nameHindi: 'मेरी प्रोफ़ाइल', path: '/profile', icon: UserCircle2 },
+        { name: 'Settings', nameHindi: 'सेटिंग्स', path: '/settings', icon: Settings }
       ]
     }
   ];
 
-  const getBadgeClass = (variant?: string) => {
-    switch (variant) {
-      case 'green':
-        return 'bg-[#E8F5EF] text-[#16865B] border border-[#16865B]/20';
-      case 'amber':
-        return 'bg-[#FEF6E7] text-[#B54708] border border-[#F59E0B]/30';
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login', { replace: true });
+    onClose();
+  };
+
+  const getBadgeStyle = (tone?: NavItem['badgeTone']) => {
+    switch (tone) {
       case 'red':
-        return 'bg-[#FEF3F2] text-[#B42318] border border-[#DC3545]/20';
-      case 'purple':
-        return 'bg-[#F4F3FF] text-[#5925DC] border border-[#5925DC]/20';
+        return 'bg-red-500/20 text-red-200 border border-red-400/30';
+      case 'amber':
+        return 'bg-amber-400/20 text-amber-200 border border-amber-400/30';
+      case 'blue':
+        return 'bg-sky-500/20 text-sky-200 border border-sky-400/30';
       default:
-        return 'bg-[#EBF3FA] text-[#1769AA] border border-[#1769AA]/20';
+        return 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/30';
     }
   };
 
   return (
     <>
-      {/* Mobile Drawer Backdrop */}
       {isOpen && (
         <div
+          className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden"
           onClick={onClose}
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs lg:hidden transition-opacity"
         />
       )}
 
-      {/* Main Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 bg-[#0F2747] text-white flex flex-col border-r border-[#173860] transition-all duration-300 ease-in-out lg:translate-x-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        } ${isCollapsed ? 'w-[72px]' : 'w-[260px]'}`}
+        className={`fixed inset-y-0 left-0 z-50 bg-[#14532D] text-white flex flex-col transition-all duration-300 shadow-xl ${
+          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        } ${isCollapsed ? 'lg:w-[76px]' : 'w-[264px]'}`}
       >
-        {/* Logo and Brand Header */}
-        <div className="h-16 px-4 border-b border-[#1A3860] flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#1769AA] to-[#16865B] flex items-center justify-center font-black text-white text-base shadow-sm shrink-0 border border-white/20">
-              ग
+        {/* Brand Logo Header */}
+        <div className="h-16 px-4 bg-[#0E3E21] border-b border-white/10 flex items-center justify-between shrink-0">
+          <div
+            onClick={() => {
+              navigate('/dashboard');
+              onClose();
+            }}
+            className="flex items-center gap-3 cursor-pointer min-w-0"
+          >
+            <div className="w-9 h-9 rounded-lg bg-[#F59E0B] text-[#0F172A] flex items-center justify-center font-black text-xs shrink-0 shadow-xs">
+              {villageConfig.logoText}
             </div>
             {!isCollapsed && (
-              <div className="truncate">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-extrabold text-[17px] tracking-tight text-white">
-                    GramSetu
-                  </span>
+              <div className="min-w-0">
+                <div className="font-extrabold text-sm tracking-tight text-white truncate">
+                  {lang === 'hi' ? villageConfig.websiteNameHindi : villageConfig.websiteName}
                 </div>
-                <div className="text-[10px] text-gray-300 font-medium tracking-wide">
-                  Digital Gram Panchayat
+                <div className="text-[10px] text-emerald-200 font-medium truncate">
+                  {lang === 'hi' ? villageConfig.subtitleHindi : villageConfig.subtitle}
                 </div>
               </div>
             )}
           </div>
 
-          {/* Mobile close button */}
           <button
             onClick={onClose}
-            className="lg:hidden p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10"
+            className="lg:hidden p-1.5 rounded-lg text-emerald-200 hover:text-white hover:bg-white/10"
+            aria-label="Close sidebar"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* User Mini Card (Desktop Expanded only) */}
+        {/* Public Website Quick Switch */}
         {!isCollapsed && (
-          <div className="px-3 py-2.5 mx-3 my-2.5 rounded-lg bg-[#0A1D36] border border-[#1A3860] flex items-center justify-between">
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />
-              <div className="truncate text-xs">
-                <div className="font-semibold text-gray-200 truncate">
-                  {currentUser.role.replace('_', ' ').toUpperCase()}
-                </div>
-                <div className="text-[10px] text-gray-400 truncate">Rampur GP • Balaghat</div>
-              </div>
-            </div>
+          <div className="px-3 pt-3 pb-1">
+            <button
+              onClick={() => {
+                navigate('/');
+                onClose();
+              }}
+              className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-semibold text-emerald-100 border border-white/10 transition-colors"
+            >
+              <span className="flex items-center gap-2">
+                <Globe className="w-3.5 h-3.5 text-[#F59E0B]" />
+                <span>Public Village Website</span>
+              </span>
+              <span className="text-[10px] text-emerald-200">View →</span>
+            </button>
           </div>
         )}
 
-        {/* Grouped Navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-4 scrollbar-thin">
+        {/* Navigation Links */}
+        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-5 scrollbar-thin">
           {navSections.map((section) => {
-            // Filter section items by role
-            const visibleItems = section.items.filter((item) => {
-              if (currentUser.role === 'sarpanch') return true;
-              if (!item.allowedRoles) return true;
-              return item.allowedRoles.includes(currentUser.role);
-            });
-
+            const visibleItems = section.items.filter(
+              (item) => !item.roles || item.roles.includes(currentUser.role)
+            );
             if (visibleItems.length === 0) return null;
 
             return (
               <div key={section.title} className="space-y-1">
-                {!isCollapsed ? (
-                  <div className="px-3 pt-1 pb-1 text-[10px] font-bold tracking-wider text-gray-400 uppercase">
+                {!isCollapsed && (
+                  <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200/70">
                     {lang === 'hi' ? section.titleHindi : section.title}
                   </div>
-                ) : (
-                  <div className="h-px bg-[#1A3860] my-2" />
                 )}
 
                 {visibleItems.map((item) => {
@@ -295,31 +340,28 @@ export function Sidebar({ isOpen, onClose, isCollapsed = false, onToggleCollapse
                     <NavLink
                       key={item.path}
                       to={item.path}
-                      onClick={() => {
-                        if (window.innerWidth < 1024) onClose();
-                      }}
+                      onClick={() => onClose()}
                       title={isCollapsed ? item.name : undefined}
                       className={({ isActive }) =>
-                        `group relative flex items-center ${
-                          isCollapsed ? 'justify-center px-2' : 'justify-between px-3'
-                        } py-2 rounded-lg text-xs font-medium transition-all duration-150 ${
+                        `relative group flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                          isCollapsed ? 'justify-center px-0' : ''
+                        } ${
                           isActive
-                            ? 'bg-[#1769AA] text-white font-semibold shadow-sm'
-                            : 'text-gray-300 hover:bg-[#163359] hover:text-white'
+                            ? 'bg-[#166534] text-white font-semibold shadow-xs ring-1 ring-white/15'
+                            : 'text-emerald-100/85 hover:bg-white/10 hover:text-white'
                         }`
                       }
                     >
                       {({ isActive }) => (
                         <>
-                          {/* Active Left Indicator Pill */}
                           {isActive && (
-                            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r bg-amber-400" />
+                            <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r bg-[#F59E0B]" />
                           )}
 
-                          <div className="flex items-center gap-3 min-w-0">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             <Icon
-                              className={`w-4 h-4 shrink-0 transition-colors ${
-                                isActive ? 'text-white' : 'text-gray-400 group-hover:text-white'
+                              className={`w-4 h-4 shrink-0 ${
+                                isActive ? 'text-[#F59E0B]' : 'text-emerald-200/80 group-hover:text-white'
                               }`}
                             />
                             {!isCollapsed && (
@@ -331,8 +373,8 @@ export function Sidebar({ isOpen, onClose, isCollapsed = false, onToggleCollapse
 
                           {!isCollapsed && item.badge && (
                             <span
-                              className={`text-[10px] font-bold px-1.5 py-0.2 rounded shrink-0 ${getBadgeClass(
-                                item.badgeVariant
+                              className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0 ${getBadgeStyle(
+                                item.badgeTone
                               )}`}
                             >
                               {item.badge}
@@ -348,44 +390,35 @@ export function Sidebar({ isOpen, onClose, isCollapsed = false, onToggleCollapse
           })}
         </nav>
 
-        {/* Sign Out Button in Sidebar */}
-        <div className="p-3 border-t border-[#1A3860]">
+        {/* Logout & Collapse Footer */}
+        <div className="p-3 bg-[#0E3E21] border-t border-white/10 space-y-2 shrink-0">
           <button
             onClick={handleLogout}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-semibold text-rose-300 hover:text-white hover:bg-rose-950/40 border border-rose-900/40 transition-colors ${
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-amber-200 hover:text-white hover:bg-white/10 transition-colors ${
               isCollapsed ? 'justify-center px-0' : ''
             }`}
-            title="Sign Out / Logout"
+            title="Logout"
           >
-            <LogOut className="w-4 h-4 shrink-0 text-rose-400" />
-            {!isCollapsed && <span>{lang === 'hi' ? 'लॉगआउट करें' : 'Sign Out'}</span>}
+            <LogOut className="w-4 h-4 shrink-0" />
+            {!isCollapsed && <span>{lang === 'hi' ? 'लॉगआउट करें' : 'Logout / Switch User'}</span>}
           </button>
-        </div>
 
-        {/* Sidebar Footer with Collapse Toggle on Desktop */}
-        <div className="p-3 bg-[#0A1D36] border-t border-[#1A3860] flex items-center justify-between shrink-0">
-          {!isCollapsed ? (
-            <div className="flex items-center gap-2 text-[11px] text-gray-400 min-w-0">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span className="truncate">Govt. Verified Platform</span>
-            </div>
-          ) : (
-            <ShieldCheck className="w-4 h-4 text-emerald-400 mx-auto" />
-          )}
-
-          {onToggleCollapse && (
-            <button
-              onClick={onToggleCollapse}
-              className="hidden lg:flex p-1.5 rounded text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
-              title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            >
-              {isCollapsed ? (
-                <ChevronRight className="w-4 h-4" />
-              ) : (
-                <ChevronLeft className="w-4 h-4" />
-              )}
-            </button>
-          )}
+          <div className="flex items-center justify-between pt-1">
+            {!isCollapsed && (
+              <div className="text-[10px] text-emerald-200/80 truncate">
+                Powered by <span className="font-bold text-white">{villageConfig.poweredBy}</span>
+              </div>
+            )}
+            {onToggleCollapse && (
+              <button
+                onClick={onToggleCollapse}
+                className="hidden lg:flex p-1.5 rounded text-emerald-200 hover:text-white hover:bg-white/10 transition-colors ml-auto"
+                title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              >
+                {isCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
+              </button>
+            )}
+          </div>
         </div>
       </aside>
     </>

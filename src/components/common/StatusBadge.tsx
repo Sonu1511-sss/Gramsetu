@@ -1,4 +1,3 @@
-import React from 'react';
 import { cn } from '../../utils/cn';
 
 export type StatusVariant =
@@ -17,19 +16,25 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, variant, className, dot = true }: StatusBadgeProps) {
-  // Auto-detect variant from status name if not explicitly provided
   let resolvedVariant: StatusVariant = variant || 'neutral';
-
   const normalized = status.toLowerCase().replace(/_/g, ' ');
 
   if (!variant) {
     if (
       normalized.includes('completed') ||
       normalized.includes('resolved') ||
+      normalized.includes('verified') ||
       normalized.includes('active') ||
       normalized.includes('passed') ||
       normalized.includes('implemented') ||
-      normalized.includes('present')
+      normalized.includes('present') ||
+      normalized.includes('delivered') ||
+      normalized.includes('acknowledged') ||
+      normalized.includes('accepted') ||
+      normalized.includes('open now') ||
+      normalized.includes('approved') ||
+      normalized.includes('published') ||
+      normalized.includes('public')
     ) {
       resolvedVariant = 'success';
     } else if (
@@ -37,7 +42,11 @@ export function StatusBadge({ status, variant, className, dot = true }: StatusBa
       normalized.includes('critical') ||
       normalized.includes('urgent') ||
       normalized.includes('escalated') ||
-      normalized.includes('absent')
+      normalized.includes('absent') ||
+      normalized.includes('rejected') ||
+      normalized.includes('closed') ||
+      normalized.includes('reopened') ||
+      normalized.includes('emergency')
     ) {
       resolvedVariant = 'danger';
     } else if (
@@ -45,16 +54,22 @@ export function StatusBadge({ status, variant, className, dot = true }: StatusBa
       normalized.includes('pending') ||
       normalized.includes('in progress') ||
       normalized.includes('action') ||
-      normalized.includes('high')
+      normalized.includes('high') ||
+      normalized.includes('needs') ||
+      normalized.includes('review') ||
+      normalized.includes('inspected')
     ) {
       resolvedVariant = 'warning';
     } else if (
       normalized.includes('new') ||
       normalized.includes('assigned') ||
       normalized.includes('upcoming') ||
-      normalized.includes('work order')
+      normalized.includes('work order') ||
+      normalized.includes('submitted')
     ) {
       resolvedVariant = 'info';
+    } else if (normalized.includes('draft')) {
+      resolvedVariant = 'purple';
     } else {
       resolvedVariant = 'neutral';
     }
@@ -62,40 +77,40 @@ export function StatusBadge({ status, variant, className, dot = true }: StatusBa
 
   const styles: Record<StatusVariant, { bg: string; text: string; dotColor: string; border: string }> = {
     success: {
-      bg: 'bg-[#E8F5EF]',
-      text: 'text-[#16865B]',
-      border: 'border-[#16865B]/20',
-      dotColor: 'bg-[#16865B]'
+      bg: 'bg-[#DCFCE7]',
+      text: 'text-[#14532D]',
+      border: 'border-[#166534]/20',
+      dotColor: 'bg-[#166534]'
     },
     warning: {
-      bg: 'bg-[#FEF6E7]',
-      text: 'text-[#B54708]',
+      bg: 'bg-[#FEF3C7]',
+      text: 'text-[#92400E]',
       border: 'border-[#F59E0B]/30',
       dotColor: 'bg-[#F59E0B]'
     },
     danger: {
-      bg: 'bg-[#FEF3F2]',
-      text: 'text-[#B42318]',
-      border: 'border-[#DC3545]/20',
-      dotColor: 'bg-[#DC3545]'
+      bg: 'bg-[#FEE2E2]',
+      text: 'text-[#991B1B]',
+      border: 'border-[#DC2626]/20',
+      dotColor: 'bg-[#DC2626]'
     },
     info: {
-      bg: 'bg-[#EBF3FA]',
-      text: 'text-[#1769AA]',
-      border: 'border-[#1769AA]/20',
-      dotColor: 'bg-[#1769AA]'
+      bg: 'bg-[#E0F2FE]',
+      text: 'text-[#075985]',
+      border: 'border-[#0284C7]/20',
+      dotColor: 'bg-[#0284C7]'
     },
     purple: {
-      bg: 'bg-[#F4F3FF]',
-      text: 'text-[#5925DC]',
-      border: 'border-[#5925DC]/20',
-      dotColor: 'bg-[#5925DC]'
+      bg: 'bg-[#F3E8FF]',
+      text: 'text-[#6B21A8]',
+      border: 'border-[#9333EA]/20',
+      dotColor: 'bg-[#9333EA]'
     },
     neutral: {
-      bg: 'bg-[#F2F4F7]',
-      text: 'text-[#344054]',
-      border: 'border-[#D0D5DD]',
-      dotColor: 'bg-[#667085]'
+      bg: 'bg-[#F1F5F9]',
+      text: 'text-[#334155]',
+      border: 'border-[#CBD5E1]',
+      dotColor: 'bg-[#64748B]'
     }
   };
 
@@ -104,7 +119,7 @@ export function StatusBadge({ status, variant, className, dot = true }: StatusBa
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border',
+        'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap',
         current.bg,
         current.text,
         current.border,
@@ -116,4 +131,3 @@ export function StatusBadge({ status, variant, className, dot = true }: StatusBa
     </span>
   );
 }
-

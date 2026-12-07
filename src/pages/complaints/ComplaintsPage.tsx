@@ -1,654 +1,521 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   AlertCircle,
-  Plus,
   Search,
-  Filter,
-  CheckCircle2,
+  Plus,
   Clock,
   MapPin,
-  Phone,
-  User,
-  ArrowRight,
-  Camera,
   Star,
   X,
-  Send,
-  ShieldAlert,
-  HelpCircle,
-  MessageSquare
+  ArrowUpRight,
+  RotateCcw,
+  Building2,
+  Camera
 } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '../../components/common/Card';
+import { useDemoData } from '../../context/DemoDataContext';
+import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../../hooks/useToast';
+import {
+  Complaint,
+  ComplaintCategory,
+  ComplaintPriority,
+  ComplaintStatus
+} from '../../types';
 import { PageHeader } from '../../components/common/PageHeader';
+import { Card, CardContent } from '../../components/common/Card';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { Pagination } from '../../components/common/Pagination';
-import { EmptyState } from '../../components/common/EmptyState';
-import { complaintService } from '../../services/complaintService';
-import { Complaint, ComplaintCategory, ComplaintPriority, ComplaintStatus } from '../../types';
-import { useLanguage } from '../../hooks/useLanguage';
-import { useToast } from '../../hooks/useToast';
-import { useAuth } from '../../hooks/useAuth';
+import { SafeImage } from '../../components/common/SafeImage';
+import { demoImages } from '../../assets/demoImages';
+import { formatDate, formatDateTimeIN } from '../../utils/formatters';
+
+const CATEGORIES: ComplaintCategory[] = [
+  'Road',
+  'Water supply',
+  'Drainage',
+  'Streetlight',
+  'Cleanliness',
+  'Waste management',
+  'Electricity',
+  'Ration',
+  'Public infrastructure',
+  'Other'
+];
+
+const WORKFLOW_STATUSES: ComplaintStatus[] = [
+  'Submitted',
+  'Acknowledged',
+  'Assigned',
+  'Inspected',
+  'In Progress',
+  'Action Taken',
+  'Resolved',
+  'Closed',
+  'Reopened'
+];
 
 export function ComplaintsPage() {
-  const [complaints, setComplaints] = useState<Complaint[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
-  const [wardFilter, setWardFilter] = useState<number>(0);
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 6;
-
-  // Selected complaint for detailed inspector
-  const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
-
-  // Quick Tracking Search by ID
-  const [trackIdInput, setTrackIdInput] = useState('');
-
-  // Register New Complaint Modal
-  const [showRegisterModal, setShowRegisterModal] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [newMobile, setNewMobile] = useState('');
-  const [newWard, setNewWard] = useState<number>(3);
-  const [newCategory, setNewCategory] = useState<ComplaintCategory>('Street Light');
-  const [newPriority, setNewPriority] = useState<ComplaintPriority>('High');
-  const [newTitle, setNewTitle] = useState('');
-  const [newDescription, setNewDescription] = useState('');
-  const [newLocation, setNewLocation] = useState('');
-
-  // Status Update Modal
-  const [showStatusModal, setShowStatusModal] = useState(false);
-  const [updateStatus, setUpdateStatus] = useState<ComplaintStatus>('Resolved');
-  const [updateNote, setUpdateNote] = useState('');
-  const [updateOfficer, setUpdateOfficer] = useState('');
-
-  // Citizen Feedback Rating Modal
-  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
-  const [feedbackRating, setFeedbackRating] = useState<number>(5);
-  const [feedbackComment, setFeedbackComment] = useState('');
-
-  const { lang } = useLanguage();
-  const { success, error } = useToast();
+  const { complaints, setComplaints, members, addAuditLog } = useDemoData();
   const { currentUser } = useAuth();
+  const { success } = useToast();
 
-  useEffect(() => {
-    loadComplaints();
-  }, []);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('All');
+  const [catFilter, setCatFilter] = useState('All');
+  const [page, setPage] = useState(1);
+  const pageSize = 8;
 
-  async function loadComplaints() {
-    try {
-      const data = await complaintService.getComplaints();
-      setComplaints(data);
-      if (data.length > 0 && !selectedComplaint) {
-        setSelectedComplaint(data[0]);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }
+  const [selected, setSelected] = useState<Complaint | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
 
-  const handleRegisterComplaint = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const created = await complaintService.createComplaint({
-      citizenName: newName,
-      citizenMobile: newMobile,
-      ward: newWard,
-      category: newCategory,
-      priority: newPriority,
-      title: newTitle,
-      description: newDescription,
-      location: newLocation
-    });
+  // New complaint form
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [category, setCategory] = useState<ComplaintCategory>('Water supply');
+  const [ward, setWard] = useState(currentUser.ward || 1);
+  const [location, setLocation] = useState('');
+  const [priority, setPriority] = useState<ComplaintPriority>('Medium');
+  const [photoPreview, setPhotoPreview] = useState(demoImages.complaints.waterTap);
 
-    setComplaints((prev) => [created, ...prev]);
-    setSelectedComplaint(created);
-    setShowRegisterModal(false);
-    setNewName('');
-    setNewMobile('');
-    setNewTitle('');
-    setNewDescription('');
-    setNewLocation('');
-    success('Grievance Registered', `Ticket #${created.id} generated.`);
+  // Detail modal action states
+  const [remarkInput, setRemarkInput] = useState('');
+  const [feedbackRating, setFeedbackRating] = useState(5);
+  const [feedbackComment, setFeedbackComment] = useState('');
+  const [resolutionPhotoPreview, setResolutionPhotoPreview] = useState('');
+
+  const handleFilePreview = (e: React.ChangeEvent<HTMLInputElement>, setter: (val: string) => void) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setter(reader.result);
+    };
+    reader.readAsDataURL(file);
   };
 
-  const handleStatusUpdate = async (e: React.FormEvent) => {
+  const handleCreateComplaint = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedComplaint) return;
-
-    const updated = await complaintService.updateComplaintStatus(
-      selectedComplaint.id,
-      updateStatus,
-      updateNote || `Status updated to ${updateStatus} by ${currentUser.name}`,
-      updateOfficer || currentUser.name
-    );
-
-    setComplaints((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-    setSelectedComplaint(updated);
-    setShowStatusModal(false);
-    setUpdateNote('');
-    success('Status Updated', `Grievance #${updated.id} marked as ${updateStatus}`);
+    const id = `GPJ-2026-${String(101 + complaints.length).padStart(5, '0')}`;
+    const today = formatDate(new Date());
+    const nowStamp = formatDateTimeIN(new Date());
+    const newComp: Complaint = {
+      id,
+      citizenName: currentUser.name,
+      citizenMobile: currentUser.mobile,
+      ward,
+      category,
+      priority,
+      status: 'Submitted',
+      title,
+      description,
+      location: location || `Ward ${String(ward).padStart(2, '0')}, Jivnara`,
+      photoUrl: photoPreview,
+      submittedDate: today,
+      expectedResolutionDate: today,
+      assignedOfficerName: 'Pending Assignment',
+      assignedOfficerDesignation: 'Panchayat Desk',
+      timeline: [
+        {
+          id: `tl-${Date.now()}`,
+          status: 'Submitted',
+          timestamp: nowStamp,
+          note: 'Complaint submitted with photo preview.',
+          updatedBy: currentUser.name
+        }
+      ]
+    };
+    setComplaints((prev) => [newComp, ...prev]);
+    addAuditLog('Complaint created', 'Complaints', `${id} — ${title}`);
+    success('Complaint Registered', `Tracking ID ${id} generated.`);
+    setShowCreate(false);
+    setTitle('');
+    setDescription('');
+    setLocation('');
   };
 
-  const handleFeedbackSubmit = async (e: React.FormEvent) => {
+  const updateComplaint = (comp: Complaint, changes: Partial<Complaint>, timelineNote: string) => {
+    const stamp = new Date().toLocaleString('en-IN', { dateStyle: 'short', timeStyle: 'short' });
+    const updated: Complaint = {
+      ...comp,
+      ...changes,
+      timeline: [
+        ...comp.timeline,
+        {
+          id: `tl-${Date.now()}`,
+          status: changes.status || comp.status,
+          timestamp: stamp,
+          note: timelineNote,
+          updatedBy: currentUser.name
+        }
+      ]
+    };
+    setComplaints((prev) => prev.map((c) => (c.id === comp.id ? updated : c)));
+    setSelected(updated);
+    addAuditLog('Complaint updated', 'Complaints', `${comp.id}: ${timelineNote}`);
+  };
+
+  const handleSubmitFeedback = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedComplaint) return;
-
-    const updated = await complaintService.addCitizenFeedback(
-      selectedComplaint.id,
-      feedbackRating,
-      feedbackComment || 'Citizen confirmed problem resolved.'
+    if (!selected) return;
+    updateComplaint(
+      selected,
+      {
+        citizenFeedback: {
+          rating: feedbackRating,
+          comment: feedbackComment || 'Resolved satisfactorily.',
+          submittedAt: new Date().toISOString().split('T')[0]
+        }
+      },
+      `Citizen submitted ${feedbackRating}/5 feedback.`
     );
-
-    setComplaints((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-    setSelectedComplaint(updated);
-    setShowFeedbackModal(false);
     setFeedbackComment('');
-    success('Feedback Logged', 'Thank you for rating resolution quality.');
-  };
-
-  const handleTrackById = async () => {
-    if (!trackIdInput.trim()) return;
-    const found = await complaintService.getComplaintById(trackIdInput);
-    if (found) {
-      setSelectedComplaint(found);
-      success('Ticket Found', `Loaded record for ${found.id}`);
-    } else {
-      error('Not Found', `No complaint record found matching "${trackIdInput}".`);
-    }
+    success('Feedback Saved', 'Thank you for rating the resolution.');
   };
 
   const filtered = complaints.filter((c) => {
-    const matchesSearch =
-      c.id.toLowerCase().includes(search.toLowerCase()) ||
-      c.title.toLowerCase().includes(search.toLowerCase()) ||
-      c.citizenName.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
-    const matchesCategory = categoryFilter === 'all' || c.category === categoryFilter;
-    const matchesWard = wardFilter === 0 || c.ward === wardFilter;
-    return matchesSearch && matchesStatus && matchesCategory && matchesWard;
+    const q = search.toLowerCase();
+    const matchesSearch = c.id.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || c.citizenName.toLowerCase().includes(q);
+    const matchesStatus = statusFilter === 'All' || c.status === statusFilter;
+    const matchesCat = catFilter === 'All' || c.category === catFilter;
+    return matchesSearch && matchesStatus && matchesCat;
   });
 
-  const paginatedComplaints = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  // Compact 5 KPI Cards: Total, New, In Progress, Resolved, Escalated
-  const totalCount = complaints.length;
-  const countNew = complaints.filter((c) => c.status === 'New').length;
-  const countInProgress = complaints.filter((c) => c.status === 'In Progress' || c.status === 'Assigned').length;
-  const countResolved = complaints.filter((c) => c.status === 'Resolved' || c.status === 'Closed').length;
-  const countEscalated = complaints.filter((c) => c.status === 'Escalated').length;
+  const paginated = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   return (
-    <div className="space-y-6 lg:space-y-8">
-      {/* Page Header */}
+    <div className="space-y-6">
       <PageHeader
-        title={lang === 'hi' ? 'नागरिक शिकायत निवारण प्रणाली' : 'Citizen Grievance Redressal'}
-        description={
-          lang === 'hi'
-            ? 'पेयजल, स्ट्रीट लाइट, पक्की नाली एवं स्वच्छता संबंधी शिकायतों का पारदर्शी समयबद्ध निवारण।'
-            : 'Track, assign, and resolve village grievances with time-bound SLA monitoring and citizen feedback.'
-        }
-        badge={<StatusBadge status={`${countNew} New Tickets`} variant="danger" dot={false} />}
+        title="Citizen Complaint Management System"
+        description="End-to-end grievance workflow from Submission → Inspection → Action Taken → Resolution → Feedback / Reopen"
+        badge={<span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#DCFCE7] text-[#14532D]">{complaints.length} Complaints</span>}
         actions={
-          <button
-            onClick={() => setShowRegisterModal(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-[#1769AA] hover:bg-[#0F2747] text-white text-xs font-semibold rounded-lg shadow-2xs transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            <span>+ Register Complaint</span>
+          <button onClick={() => setShowCreate(true)} className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#14532D] hover:bg-[#166534] text-white text-xs font-bold shadow-xs">
+            <Plus className="w-4 h-4" /> Register Complaint
           </button>
         }
       />
 
-      {/* 5 Compact KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-        <Card
-          hoverEffect
-          onClick={() => {
-            setStatusFilter('all');
-            setCurrentPage(1);
-          }}
-          className={`p-4 cursor-pointer ${
-            statusFilter === 'all' ? 'border-[#1769AA] ring-2 ring-blue-100 shadow-sm' : ''
-          }`}
-        >
-          <div className="text-[11px] font-semibold text-[#667085]">Total Complaints</div>
-          <div className="text-xl sm:text-2xl font-extrabold text-[#17212B] mt-0.5">{totalCount}</div>
-          <div className="text-[10px] text-gray-400 mt-1">Logged on portal</div>
-        </Card>
+      {/* Filters */}
+      <Card>
+        <CardContent className="p-4 flex flex-col md:flex-row items-center justify-between gap-3">
+          <div className="relative w-full md:w-80">
+            <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#64748B]" />
+            <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search ID (GPJ-2026), title, citizen..." className="w-full pl-9 pr-3 py-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-xs" />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <select value={catFilter} onChange={(e) => { setCatFilter(e.target.value); setPage(1); }} className="px-3 py-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-xs font-semibold">
+              <option value="All">All 10 Categories</option>
+              {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+            </select>
+            <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} className="px-3 py-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-xs font-semibold">
+              <option value="All">All Statuses</option>
+              {WORKFLOW_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+        </CardContent>
+      </Card>
 
-        <Card
-          hoverEffect
-          onClick={() => {
-            setStatusFilter('New');
-            setCurrentPage(1);
-          }}
-          className={`p-4 cursor-pointer bg-[#F8FAFC] ${
-            statusFilter === 'New' ? 'border-[#1769AA] ring-2 ring-blue-100 shadow-sm' : ''
-          }`}
-        >
-          <div className="text-[11px] font-semibold text-[#1769AA]">New Unassigned</div>
-          <div className="text-xl sm:text-2xl font-extrabold text-[#1769AA] mt-0.5">{countNew}</div>
-          <div className="text-[10px] text-blue-600 mt-1">Awaiting review</div>
-        </Card>
+      {/* Complaints Table */}
+      <Card>
+        <CardContent className="p-0 overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#F8FAFC] text-[#64748B] font-semibold uppercase border-b border-[#E2E8F0]">
+              <tr>
+                <th className="px-5 py-3.5">Tracking ID & Issue</th>
+                <th className="px-5 py-3.5">Category & Ward</th>
+                <th className="px-5 py-3.5">Assigned To</th>
+                <th className="px-5 py-3.5">Priority</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#E2E8F0]">
+              {paginated.map((c) => (
+                <tr key={c.id} className="hover:bg-[#F8FAFC]">
+                  <td className="px-5 py-3.5 max-w-sm">
+                    <div className="font-mono font-bold text-[#14532D]">{c.id}</div>
+                    <div className="font-bold text-[#0F172A] truncate">{c.title}</div>
+                    <div className="text-[11px] text-[#64748B]">{c.citizenName} • {c.submittedDate}</div>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="font-semibold text-[#0F172A]">{c.category}</div>
+                    <div className="text-[11px] text-[#64748B] flex items-center gap-1"><MapPin className="w-3 h-3" /> Ward {String(c.ward).padStart(2, '0')}</div>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="font-semibold text-[#0F172A]">{c.assignedOfficerName}</div>
+                    <div className="text-[11px] text-[#64748B]">{c.assignedOfficerDesignation}</div>
+                  </td>
+                  <td className="px-5 py-3.5"><StatusBadge status={c.priority} /></td>
+                  <td className="px-5 py-3.5"><StatusBadge status={c.status} /></td>
+                  <td className="px-5 py-3.5 text-right">
+                    <button onClick={() => setSelected(c)} className="px-3 py-1.5 rounded-lg bg-[#DCFCE7] hover:bg-[#BBF7D0] text-[#14532D] font-bold">
+                      Manage / Track
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </CardContent>
+        <Pagination currentPage={page} totalItems={filtered.length} pageSize={pageSize} onPageChange={setPage} itemLabel="complaints" />
+      </Card>
 
-        <Card
-          hoverEffect
-          onClick={() => {
-            setStatusFilter('In Progress');
-            setCurrentPage(1);
-          }}
-          className={`p-4 cursor-pointer bg-[#F8FAFC] ${
-            statusFilter === 'In Progress' ? 'border-[#F59E0B] ring-2 ring-amber-100 shadow-sm' : ''
-          }`}
-        >
-          <div className="text-[11px] font-semibold text-[#B54708]">In Progress</div>
-          <div className="text-xl sm:text-2xl font-extrabold text-[#B54708] mt-0.5">{countInProgress}</div>
-          <div className="text-[10px] text-amber-600 mt-1">Field team deployed</div>
-        </Card>
-
-        <Card
-          hoverEffect
-          onClick={() => {
-            setStatusFilter('Resolved');
-            setCurrentPage(1);
-          }}
-          className={`p-4 cursor-pointer bg-[#F8FAFC] ${
-            statusFilter === 'Resolved' ? 'border-[#16865B] ring-2 ring-emerald-100 shadow-sm' : ''
-          }`}
-        >
-          <div className="text-[11px] font-semibold text-[#16865B]">Resolved & Closed</div>
-          <div className="text-xl sm:text-2xl font-extrabold text-[#16865B] mt-0.5">{countResolved}</div>
-          <div className="text-[10px] text-emerald-600 mt-1">Citizen verified</div>
-        </Card>
-
-        <Card
-          hoverEffect
-          onClick={() => {
-            setStatusFilter('Escalated');
-            setCurrentPage(1);
-          }}
-          className={`p-4 cursor-pointer bg-[#F8FAFC] ${
-            statusFilter === 'Escalated' ? 'border-[#DC3545] ring-2 ring-red-100 shadow-sm' : ''
-          }`}
-        >
-          <div className="text-[11px] font-semibold text-[#DC3545]">Escalated</div>
-          <div className="text-xl sm:text-2xl font-extrabold text-[#DC3545] mt-0.5">{countEscalated}</div>
-          <div className="text-[10px] text-red-600 mt-1">Block level notice</div>
-        </Card>
-      </div>
-
-      {/* Citizen Live Tracking Bar & Filter Controls */}
-      <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#E4E7EC] flex flex-col md:flex-row items-center justify-between gap-3 shadow-2xs">
-        {/* Track by Ticket ID */}
-        <div className="flex items-center gap-2 w-full md:w-80">
-          <input
-            type="text"
-            placeholder="Track Ticket ID (e.g. GP-2026-00124)"
-            value={trackIdInput}
-            onChange={(e) => setTrackIdInput(e.target.value)}
-            className="w-full px-3 py-2 bg-[#F5F7FA] border border-[#D0D5DD] rounded-lg text-xs font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#1769AA]/20 focus:border-[#1769AA]"
-          />
-          <button
-            onClick={handleTrackById}
-            className="px-3.5 py-2 bg-[#1769AA] text-white rounded-lg text-xs font-semibold shrink-0 hover:bg-[#0F2747] transition-colors"
-          >
-            Track
-          </button>
-        </div>
-
-        {/* Filters */}
-        <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
-          <select
-            value={categoryFilter}
-            onChange={(e) => {
-              setCategoryFilter(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="px-2.5 py-2 bg-[#F5F7FA] border border-[#D0D5DD] rounded-lg text-xs font-medium text-gray-700 focus:outline-none"
-          >
-            <option value="all">All Categories</option>
-            <option value="Water">Water Supply</option>
-            <option value="Road">Road Damage</option>
-            <option value="Street Light">Street Light</option>
-            <option value="Drainage">Drainage</option>
-            <option value="Sanitation">Sanitation</option>
-            <option value="Electricity">Electricity</option>
-          </select>
-
-          <select
-            value={wardFilter}
-            onChange={(e) => {
-              setWardFilter(parseInt(e.target.value) || 0);
-              setCurrentPage(1);
-            }}
-            className="px-2.5 py-2 bg-[#F5F7FA] border border-[#D0D5DD] rounded-lg text-xs font-medium text-gray-700 focus:outline-none"
-          >
-            <option value={0}>All Wards (1-12)</option>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((w) => (
-              <option key={w} value={w}>
-                Ward {w.toString().padStart(2, '0')}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* Split Table & Inspector Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Table: 7 cols */}
-        <div className="lg:col-span-7">
-          <Card className="overflow-hidden">
-            <CardHeader className="py-3 px-4 sm:px-5">
-              <div className="flex items-center justify-between w-full">
-                <CardTitle className="text-sm sm:text-base font-bold">
-                  Citizen Grievances Register
-                </CardTitle>
-                <span className="text-xs text-[#667085]">
-                  Showing {paginatedComplaints.length} of {filtered.length}
-                </span>
-              </div>
-            </CardHeader>
-
-            {filtered.length === 0 ? (
-              <EmptyState
-                title="No grievances found"
-                description="Try changing your search terms or filters."
-                actionText="+ Register Grievance"
-                onAction={() => setShowRegisterModal(true)}
-              />
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-[#F8FAFC] border-b border-[#E4E7EC] text-[#667085] font-bold uppercase text-[10px] tracking-wider">
-                    <tr>
-                      <th className="py-3.5 px-4">Ticket ID & Title</th>
-                      <th className="py-3.5 px-3">Citizen & Ward</th>
-                      <th className="py-3.5 px-3">Priority</th>
-                      <th className="py-3.5 px-3">Date</th>
-                      <th className="py-3.5 px-3">Status</th>
-                      <th className="py-3.5 px-4 text-right">Inspect</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E4E7EC]">
-                    {paginatedComplaints.map((c) => {
-                      const isSelected = selectedComplaint?.id === c.id;
-                      return (
-                        <tr
-                          key={c.id}
-                          onClick={() => setSelectedComplaint(c)}
-                          className={`cursor-pointer transition-colors ${
-                            isSelected
-                              ? 'bg-[#EBF3FA]/70 font-medium'
-                              : 'hover:bg-gray-50/70'
-                          }`}
-                        >
-                          <td className="py-3.5 px-4 max-w-[200px]">
-                            <div className="font-mono font-bold text-[#17212B]">{c.id}</div>
-                            <div className="text-[11px] text-[#667085] line-clamp-1 mt-0.5">
-                              {c.title}
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3">
-                            <div className="font-semibold text-[#17212B] line-clamp-1">{c.citizenName}</div>
-                            <div className="text-[10px] text-[#667085]">Ward 0{c.ward}</div>
-                          </td>
-                          <td className="py-3.5 px-3">
-                            <StatusBadge status={c.priority} />
-                          </td>
-                          <td className="py-3.5 px-3 text-gray-500 font-mono text-[11px]">
-                            {c.submittedDate.split(' ')[0]}
-                          </td>
-                          <td className="py-3.5 px-3">
-                            <StatusBadge status={c.status} />
-                          </td>
-                          <td className="py-3.5 px-4 text-right">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedComplaint(c);
-                              }}
-                              className="text-xs font-semibold text-[#1769AA] hover:underline"
-                            >
-                              Details →
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            <Pagination
-              currentPage={currentPage}
-              totalItems={filtered.length}
-              pageSize={pageSize}
-              onPageChange={(page) => setCurrentPage(page)}
-              itemLabel="complaints"
-            />
-          </Card>
-        </div>
-
-        {/* Selected Complaint Detailed Inspector: 5 cols */}
-        {selectedComplaint ? (
-          <div className="lg:col-span-5 space-y-5">
-            <Card className="p-5 sm:p-6 space-y-5">
-              {/* Header with Title and Action to update */}
-              <div className="flex items-start justify-between gap-3 pb-4 border-b border-gray-100">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm font-extrabold text-[#1769AA]">
-                      {selectedComplaint.id}
-                    </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-700">
-                      Ward 0{selectedComplaint.ward}
-                    </span>
-                    <StatusBadge status={selectedComplaint.status} />
-                  </div>
-                  <h3 className="text-base font-bold text-[#17212B] mt-1.5 leading-snug">
-                    {selectedComplaint.title}
-                  </h3>
+      {/* Complaint Detail & Action Modal */}
+      {selected && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl shadow-2xl border border-[#E2E8F0] max-w-3xl w-full p-6 max-h-[92vh] overflow-y-auto space-y-5 text-xs">
+            <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-mono font-bold text-[#14532D] bg-[#DCFCE7] px-2.5 py-0.5 rounded">{selected.id}</span>
+                  <StatusBadge status={selected.status} />
+                  <StatusBadge status={selected.priority} />
                 </div>
+                <h2 className="text-lg font-bold text-[#0F172A] mt-2">{selected.title}</h2>
+                <p className="text-[#64748B] mt-0.5">
+                  Reported by <strong>{selected.citizenName}</strong> • {selected.location} • {selected.submittedDate}
+                </p>
+              </div>
+              <button onClick={() => setSelected(null)}><X className="w-5 h-5 text-[#64748B]" /></button>
+            </div>
 
-                {currentUser.role !== 'citizen' && (
-                  <button
-                    onClick={() => setShowStatusModal(true)}
-                    className="px-3.5 py-2 bg-[#1769AA] hover:bg-[#0F2747] text-white text-xs font-semibold rounded-lg shadow-2xs transition-colors shrink-0"
-                  >
-                    Update Status
-                  </button>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-3">
+                <div className="p-3.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
+                  <div className="font-bold text-[#0F172A] mb-1">Description</div>
+                  <p className="text-[#64748B] leading-relaxed">{selected.description}</p>
+                </div>
+                {selected.photoUrl && (
+                  <div>
+                    <div className="font-bold text-[#0F172A] mb-1">Reported Evidence Photo (Illustrative)</div>
+                    <SafeImage src={selected.photoUrl} alt="Reported issue" ratio="4/3" className="rounded-lg border border-[#E2E8F0]" />
+                  </div>
+                )}
+                {selected.resolvedPhotoUrl && (
+                  <div>
+                    <div className="font-bold text-[#14532D] mb-1">Resolution Evidence Photo (Illustrative)</div>
+                    <SafeImage src={selected.resolvedPhotoUrl} alt="Resolved evidence" ratio="4/3" className="rounded-lg border border-[#166534]/30" />
+                  </div>
                 )}
               </div>
 
-              {/* Citizen Information Card */}
-              <div className="p-3.5 bg-[#F8FAFC] rounded-lg border border-[#E4E7EC] text-xs space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[#667085]">Complainant:</span>
-                  <span className="font-bold text-[#17212B]">{selectedComplaint.citizenName}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[#667085]">Mobile Phone:</span>
-                  <span className="font-mono font-bold text-[#17212B]">{selectedComplaint.citizenMobile}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[#667085]">Specific Location:</span>
-                  <span className="font-medium text-gray-800">{selectedComplaint.location}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[#667085]">Assigned Team:</span>
-                  <span className="font-semibold text-[#1769AA]">{selectedComplaint.assignedOfficerName}</span>
-                </div>
-              </div>
-
-              {/* Description */}
-              <div className="text-xs">
-                <div className="font-bold text-gray-700 mb-1">Problem Description:</div>
-                <p className="text-gray-700 bg-gray-50 p-3 rounded-lg border border-gray-200 leading-relaxed text-[11px]">
-                  {selectedComplaint.description}
-                </p>
-              </div>
-
-              {/* Site Evidence Photos */}
-              {selectedComplaint.photoUrl && (
-                <div>
-                  <div className="text-xs font-bold text-[#17212B] mb-2 flex items-center gap-1.5">
-                    <Camera className="w-3.5 h-3.5 text-[#1769AA]" />
-                    <span>Photographic Site Evidence</span>
+              {/* Action Controls */}
+              <div className="space-y-3 bg-[#F8FAFC] p-4 rounded-xl border border-[#E2E8F0]">
+                <div className="font-bold text-sm text-[#0F172A]">Workflow & Assignment Controls</div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block font-semibold mb-1">Change Status</label>
+                    <select
+                      value={selected.status}
+                      onChange={(e) => {
+                        const st = e.target.value as ComplaintStatus;
+                        updateComplaint(selected, { status: st }, `Status changed to ${st}`);
+                        success('Status Updated', `${selected.id} → ${st}`);
+                      }}
+                      className="w-full p-2 bg-white border border-[#E2E8F0] rounded-lg"
+                    >
+                      {WORKFLOW_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+                    </select>
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="relative rounded-lg overflow-hidden border border-gray-200">
-                      <img
-                        src={selectedComplaint.photoUrl}
-                        alt="Issue Reported"
-                        className="w-full h-24 object-cover"
-                      />
-                      <div className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[9px] font-bold px-1.5 py-0.5">
-                        Issue Reported
-                      </div>
-                    </div>
-                    {selectedComplaint.resolvedPhotoUrl && (
-                      <div className="relative rounded-lg overflow-hidden border border-gray-200">
-                        <img
-                          src={selectedComplaint.resolvedPhotoUrl}
-                          alt="Resolved site"
-                          className="w-full h-24 object-cover"
-                        />
-                        <div className="absolute bottom-0 inset-x-0 bg-[#16865B]/90 text-white text-[9px] font-bold px-1.5 py-0.5">
-                          Resolved & Cleared
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Vertical Audit Timeline */}
-              <div>
-                <div className="text-xs font-bold text-[#17212B] mb-2">Resolution Audit Timeline</div>
-                <div className="space-y-2 border-l-2 border-blue-200 pl-3 ml-1 text-xs">
-                  {selectedComplaint.timeline.map((step) => (
-                    <div key={step.id} className="relative pb-2">
-                      <span className="absolute -left-[19px] top-0.5 w-3 h-3 rounded-full bg-[#16865B] border-2 border-white" />
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#17212B]">{step.status}</span>
-                        <span className="text-[10px] text-gray-400 font-mono">{step.timestamp}</span>
-                      </div>
-                      <p className="text-[11px] text-[#667085] mt-0.5">{step.note}</p>
-                      <div className="text-[10px] text-gray-400 italic mt-0.5">
-                        Recorded by: {step.updatedBy}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Citizen Feedback */}
-              {selectedComplaint.citizenFeedback ? (
-                <div className="p-3.5 bg-[#E8F5EF] rounded-lg border border-[#16865B]/20 text-xs">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-[#16865B]">Citizen Satisfaction Rating</span>
-                    <div className="flex items-center gap-1 text-amber-500">
-                      {[...Array(selectedComplaint.citizenFeedback.rating)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                  <div>
+                    <label className="block font-semibold mb-1">Change Priority</label>
+                    <select
+                      value={selected.priority}
+                      onChange={(e) => {
+                        const pr = e.target.value as ComplaintPriority;
+                        updateComplaint(selected, { priority: pr }, `Priority updated to ${pr}`);
+                        success('Priority Updated', `${selected.id} → ${pr}`);
+                      }}
+                      className="w-full p-2 bg-white border border-[#E2E8F0] rounded-lg"
+                    >
+                      {(['Low', 'Medium', 'High', 'Urgent'] as ComplaintPriority[]).map((p) => (
+                        <option key={p} value={p}>{p}</option>
                       ))}
-                    </div>
+                    </select>
                   </div>
-                  <p className="text-[#0E583C] italic mt-1 text-[11px]">
-                    "{selectedComplaint.citizenFeedback.comment}"
-                  </p>
                 </div>
-              ) : (
-                selectedComplaint.status === 'Resolved' && (
-                  <button
-                    onClick={() => setShowFeedbackModal(true)}
-                    className="w-full py-2 bg-[#FEF6E7] hover:bg-[#FCEFD6] text-[#B54708] border border-[#F59E0B]/30 rounded-lg text-xs font-bold transition-colors"
-                  >
-                    Submit Citizen Satisfaction Rating
-                  </button>
-                )
-              )}
-            </Card>
-          </div>
-        ) : null}
-      </div>
 
-      {/* Register Complaint Modal */}
-      {showRegisterModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-xl shadow-xl border border-[#E4E7EC] max-w-lg w-full p-6 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100 mb-4">
-              <h3 className="text-base font-bold text-[#17212B]">
-                Register Citizen Grievance
-              </h3>
-              <button
-                onClick={() => setShowRegisterModal(false)}
-                className="text-gray-400 hover:text-gray-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
+                <div>
+                  <label className="block font-semibold mb-1">Assign Officer / Staff</label>
+                  <select
+                    value={selected.assignedOfficerName}
+                    onChange={(e) => {
+                      const officer = members.find((m) => m.name === e.target.value);
+                      if (officer) {
+                        updateComplaint(
+                          selected,
+                          {
+                            assignedOfficerName: officer.name,
+                            assignedOfficerDesignation: officer.designation,
+                            status: selected.status === 'Submitted' ? 'Assigned' : selected.status
+                          },
+                          `Assigned to ${officer.name} (${officer.designation})`
+                        );
+                        success('Officer Assigned', officer.name);
+                      }
+                    }}
+                    className="w-full p-2 bg-white border border-[#E2E8F0] rounded-lg"
+                  >
+                    <option value={selected.assignedOfficerName}>{selected.assignedOfficerName}</option>
+                    {members.map((m) => <option key={m.id} value={m.name}>{m.name} ({m.designation})</option>)}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block font-semibold mb-1">Add Field Remarks</label>
+                  <div className="flex gap-1.5">
+                    <input value={remarkInput} onChange={(e) => setRemarkInput(e.target.value)} placeholder="Inspection or action note..." className="flex-1 p-2 bg-white border border-[#E2E8F0] rounded-lg" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!remarkInput.trim()) return;
+                        updateComplaint(selected, { remarks: remarkInput }, `Remark: ${remarkInput}`);
+                        setRemarkInput('');
+                        success('Remark Added', 'Timeline updated.');
+                      }}
+                      className="px-3 py-2 bg-[#14532D] text-white font-bold rounded-lg"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-semibold mb-1 flex items-center gap-1"><Camera className="w-3.5 h-3.5" /> Upload Resolution Evidence Preview</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) =>
+                      handleFilePreview(e, (url) => {
+                        setResolutionPhotoPreview(url);
+                        updateComplaint(selected, { resolvedPhotoUrl: url, status: 'Resolved' }, 'Resolution evidence photo uploaded.');
+                        success('Evidence Uploaded', 'Complaint marked Resolved.');
+                      })
+                    }
+                    className="w-full text-[11px]"
+                  />
+                  {resolutionPhotoPreview && <span className="text-[10px] text-[#14532D] font-bold">Evidence attached</span>}
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-2 border-t border-[#E2E8F0]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateComplaint(selected, { escalatedTo: 'Janpad Panchayat CEO (Demo)' }, 'Simulated escalation to Block Officer.');
+                      success('Simulated Escalation', 'Escalated to Block / District Officer dashboard.');
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-900 font-bold"
+                  >
+                    <ArrowUpRight className="w-3.5 h-3.5" /> Escalate (Demo)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateComplaint(selected, { departmentReferral: 'Block PHE / Electricity Dept (Demo)' }, 'Referred to external line department (Demo).');
+                      success('Department Referral (Demo)', 'Logged department referral.');
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-100 text-sky-900 font-bold"
+                  >
+                    <Building2 className="w-3.5 h-3.5" /> Dept Referral (Demo)
+                  </button>
+                  {(selected.status === 'Resolved' || selected.status === 'Closed') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        updateComplaint(selected, { status: 'Reopened' }, 'Citizen reopened complaint for follow-up.');
+                        success('Complaint Reopened', `${selected.id} reopened.`);
+                      }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-100 text-red-900 font-bold"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" /> Reopen
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
-            <form onSubmit={handleRegisterComplaint} className="space-y-4 text-xs">
+            {/* Complaint Timeline */}
+            <div className="space-y-2">
+              <div className="font-bold text-sm text-[#0F172A] flex items-center gap-1.5"><Clock className="w-4 h-4 text-[#14532D]" /> Tracking Timeline</div>
+              <div className="space-y-2 border-l-2 border-[#14532D]/30 pl-4 ml-2">
+                {selected.timeline.map((item) => (
+                  <div key={item.id} className="relative">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#14532D] absolute -left-[21px] top-1" />
+                    <div className="flex justify-between font-bold text-[#0F172A]">
+                      <span>{item.status}</span>
+                      <span className="text-[11px] font-normal text-[#64748B]">{item.timestamp}</span>
+                    </div>
+                    <p className="text-[#64748B]">{item.note} — <em>{item.updatedBy}</em></p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Citizen Feedback */}
+            <div className="p-4 rounded-xl bg-[#DCFCE7]/40 border border-[#166534]/20">
+              {selected.citizenFeedback ? (
+                <div>
+                  <div className="font-bold text-[#14532D] flex items-center gap-1">
+                    Citizen Rating: {selected.citizenFeedback.rating}/5 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                  </div>
+                  <p className="text-[#0F172A] mt-1">"{selected.citizenFeedback.comment}"</p>
+                </div>
+              ) : (
+                <form onSubmit={handleSubmitFeedback} className="flex flex-col sm:flex-row items-center gap-2">
+                  <span className="font-bold text-[#14532D] shrink-0">Citizen Feedback:</span>
+                  <select value={feedbackRating} onChange={(e) => setFeedbackRating(Number(e.target.value))} className="p-2 bg-white border border-[#E2E8F0] rounded-lg">
+                    {[5, 4, 3, 2, 1].map((r) => <option key={r} value={r}>{r} Stars</option>)}
+                  </select>
+                  <input value={feedbackComment} onChange={(e) => setFeedbackComment(e.target.value)} placeholder="Optional comment..." className="flex-1 w-full p-2 bg-white border border-[#E2E8F0] rounded-lg" />
+                  <button type="submit" className="px-3.5 py-2 bg-[#14532D] text-white font-bold rounded-lg shrink-0">Submit</button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Create Complaint Modal */}
+      {showCreate && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="bg-white rounded-xl max-w-lg w-full p-6 border border-[#E2E8F0] max-h-[90vh] overflow-y-auto">
+            <div className="flex justify-between items-center pb-3 border-b border-[#E2E8F0] mb-4">
+              <h3 className="text-base font-bold text-[#0F172A] flex items-center gap-2"><AlertCircle className="w-4 h-4 text-[#14532D]" /> Lodge New Citizen Complaint</h3>
+              <button onClick={() => setShowCreate(false)}><X className="w-5 h-5 text-[#64748B]" /></button>
+            </div>
+            <form onSubmit={handleCreateComplaint} className="space-y-3.5 text-xs">
+              <div>
+                <label className="block font-semibold mb-1">Complaint Title</label>
+                <input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Brief summary of the issue" className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1">Description</label>
+                <textarea required rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Detailed problem description..." className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Citizen Full Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Shri..."
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    className="w-full p-2.5 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Mobile Phone</label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+91..."
-                    value={newMobile}
-                    onChange={(e) => setNewMobile(e.target.value)}
-                    className="w-full p-2.5 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Ward</label>
-                  <input
-                    type="number"
-                    min="1"
-                    max="12"
-                    value={newWard}
-                    onChange={(e) => setNewWard(parseInt(e.target.value) || 1)}
-                    className="w-full p-2 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Category</label>
-                  <select
-                    value={newCategory}
-                    onChange={(e) => setNewCategory(e.target.value as any)}
-                    className="w-full p-2 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs"
-                  >
-                    <option value="Water">Water Supply</option>
-                    <option value="Road">Road Damage</option>
-                    <option value="Street Light">Street Light</option>
-                    <option value="Drainage">Drainage</option>
-                    <option value="Sanitation">Sanitation</option>
-                    <option value="Electricity">Electricity</option>
+                  <label className="block font-semibold mb-1">Category</label>
+                  <select value={category} onChange={(e) => setCategory(e.target.value as ComplaintCategory)} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
+                    {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Priority</label>
-                  <select
-                    value={newPriority}
-                    onChange={(e) => setNewPriority(e.target.value as any)}
-                    className="w-full p-2 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs"
-                  >
+                  <label className="block font-semibold mb-1">Ward</label>
+                  <select value={ward} onChange={(e) => setWard(Number(e.target.value))} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
+                    {Array.from({ length: 10 }, (_, i) => i + 1).map((w) => (
+                      <option key={w} value={w}>Ward {String(w).padStart(2, '0')}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold mb-1">Exact Location / Landmark</label>
+                  <input required value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Near Temple Lane" className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
+                </div>
+                <div>
+                  <label className="block font-semibold mb-1">Priority</label>
+                  <select value={priority} onChange={(e) => setPriority(e.target.value as ComplaintPriority)} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
                     <option value="Low">Low</option>
                     <option value="Medium">Medium</option>
                     <option value="High">High</option>
@@ -656,187 +523,14 @@ export function ComplaintsPage() {
                   </select>
                 </div>
               </div>
-
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">Problem Title</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Street light pole #B-14 dark near chowk"
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs"
-                />
+                <label className="block font-semibold mb-1">Photo Upload Preview</label>
+                <input type="file" accept="image/*" onChange={(e) => handleFilePreview(e, setPhotoPreview)} className="w-full text-[11px]" />
+                {photoPreview && <SafeImage src={photoPreview} alt="Preview" ratio="4/3" className="mt-2 w-40 rounded-lg border border-[#E2E8F0]" />}
               </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Location Details</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Near Transformer, Kranti Chowk"
-                  value={newLocation}
-                  onChange={(e) => setNewLocation(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Complete Description</label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="Describe the problem, hazard level, and exact spot..."
-                  value={newDescription}
-                  onChange={(e) => setNewDescription(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-gray-100">
-                <button
-                  type="button"
-                  onClick={() => setShowRegisterModal(false)}
-                  className="px-3.5 py-2 border border-[#D0D5DD] rounded-lg text-gray-700 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-[#1769AA] hover:bg-[#0F2747] text-white font-bold rounded-lg shadow-2xs"
-                >
-                  Generate Ticket & Dispatch
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Update Status Modal */}
-      {showStatusModal && selectedComplaint && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-xl shadow-xl border border-[#E4E7EC] max-w-md w-full p-6">
-            <h3 className="text-base font-bold text-[#17212B] mb-1">
-              Update Status of {selectedComplaint.id}
-            </h3>
-            <p className="text-xs text-[#667085] mb-4">{selectedComplaint.title}</p>
-
-            <form onSubmit={handleStatusUpdate} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">New Resolution Status</label>
-                <select
-                  value={updateStatus}
-                  onChange={(e) => setUpdateStatus(e.target.value as any)}
-                  className="w-full p-2.5 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs font-semibold"
-                >
-                  <option value="Assigned">Assigned to Field Technician</option>
-                  <option value="In Progress">In Progress (Work Ongoing)</option>
-                  <option value="Resolved">Resolved & Cleared</option>
-                  <option value="Escalated">Escalated to Janpad / PHE Sub-Division</option>
-                  <option value="Closed">Closed</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Assigned Officer / Technician</label>
-                <input
-                  type="text"
-                  placeholder="Officer Name..."
-                  value={updateOfficer}
-                  onChange={(e) => setUpdateOfficer(e.target.value)}
-                  className="w-full p-2 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Action Remarks & Log</label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="Describe resolution action taken..."
-                  value={updateNote}
-                  onChange={(e) => setUpdateNote(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowStatusModal(false)}
-                  className="px-3.5 py-1.5 border border-[#D0D5DD] rounded-lg text-gray-700 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 bg-[#1769AA] text-white font-bold rounded-lg shadow-2xs"
-                >
-                  Save Status
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Citizen Feedback Rating Modal */}
-      {showFeedbackModal && selectedComplaint && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-xl shadow-xl border border-[#E4E7EC] max-w-md w-full p-6">
-            <h3 className="text-base font-bold text-[#17212B] mb-1">
-              Rate Complaint Resolution
-            </h3>
-            <p className="text-xs text-[#667085] mb-4">{selectedComplaint.id}</p>
-
-            <form onSubmit={handleFeedbackSubmit} className="space-y-4 text-xs">
-              <div>
-                <label className="block font-semibold text-gray-700 mb-2">
-                  Satisfaction Score: {feedbackRating} / 5 Stars
-                </label>
-                <div className="flex items-center gap-2">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => setFeedbackRating(star)}
-                      className="p-1 text-amber-400 hover:scale-110 transition-transform"
-                    >
-                      <Star
-                        className={`w-7 h-7 ${star <= feedbackRating ? 'fill-current' : 'text-gray-300'}`}
-                      />
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-gray-700 mb-1">Citizen Feedback Comment</label>
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="How was the resolution quality and technician response?"
-                  value={feedbackComment}
-                  onChange={(e) => setFeedbackComment(e.target.value)}
-                  className="w-full p-2.5 bg-gray-50 border border-[#D0D5DD] rounded-lg text-xs"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowFeedbackModal(false)}
-                  className="px-3.5 py-1.5 border border-[#D0D5DD] rounded-lg text-gray-700 font-semibold"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-1.5 bg-[#16865B] text-white font-bold rounded-lg shadow-2xs"
-                >
-                  Submit Rating
-                </button>
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+                <button type="button" onClick={() => setShowCreate(false)} className="px-4 py-2 rounded-lg border border-[#E2E8F0]">Cancel</button>
+                <button type="submit" className="px-4 py-2 rounded-lg bg-[#14532D] text-white font-bold">Submit & Generate ID</button>
               </div>
             </form>
           </div>

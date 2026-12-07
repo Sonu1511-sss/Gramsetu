@@ -1,296 +1,206 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Building2,
-  ShieldCheck,
-  Smartphone,
-  KeyRound,
-  ArrowRight,
+  Shield,
+  Crown,
   UserCheck,
+  Users,
+  FileText,
+  ClipboardList,
+  Briefcase,
+  Megaphone,
+  HardHat,
+  User,
+  GraduationCap,
+  Sprout,
+  Network,
+  Store,
+  Building2,
+  ArrowRight,
+  Globe,
   CheckCircle2,
-  Sparkles,
-  Lock,
-  Landmark
+  ShieldCheck
 } from 'lucide-react';
+import { DEMO_ROLES_META } from '../../mock-data/users';
 import { useAuth } from '../../hooks/useAuth';
+import { useDemoData } from '../../context/DemoDataContext';
 import { useToast } from '../../hooks/useToast';
 import { UserRole } from '../../types';
+import { Avatar } from '../../components/common/Avatar';
+
+// Temporary flag: keep all other login roles disabled in UI without deleting source code
+const SHOW_OTHER_DEMO_ROLES = false;
+
+const roleIcons: Record<UserRole, any> = {
+  super_admin: Shield,
+  sarpanch: Crown,
+  up_sarpanch: UserCheck,
+  panch: Users,
+  secretary: FileText,
+  sahayak_secretary: ClipboardList,
+  gram_rojgar_sahayak: Briefcase,
+  kotwar: Megaphone,
+  mate: HardHat,
+  citizen: User,
+  student: GraduationCap,
+  farmer: Sprout,
+  professional: Network,
+  business_owner: Store,
+  block_officer: Building2
+};
 
 export function LoginPage() {
-  const [mobile, setMobile] = useState('9826144520');
-  const [otp, setOtp] = useState('123456');
-  const [loginMode, setLoginMode] = useState<'otp' | 'password'>('otp');
-  const [loading, setLoading] = useState(false);
-
-  const { loginWithRole, loginWithCredentials, isAuthenticated } = useAuth();
+  const [categoryFilter, setCategoryFilter] = useState<'All' | 'Administration' | 'Field & Delivery' | 'Community' | 'Oversight'>('All');
+  const { loginWithRole } = useAuth();
+  const { villageConfig, addAuditLog } = useDemoData();
   const { success } = useToast();
   const navigate = useNavigate();
 
-  // If already logged in, redirect to home
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/', { replace: true });
-    }
-  }, [isAuthenticated, navigate]);
+  const sp = villageConfig.sarpanchProfile;
 
-  const handleStandardLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      await loginWithCredentials(mobile, otp);
-      success('Logged In Successfully', 'Welcome to Gramsetu Panchayat Platform');
-      navigate('/', { replace: true });
-    } finally {
-      setLoading(false);
-    }
+  const handleRoleLogin = async (role: UserRole, label: string) => {
+    const user = await loginWithRole(role);
+    const activeName = role === 'sarpanch' ? sp.fullName : user.name;
+    addAuditLog('Demo role login', 'Authentication', `Logged in as ${activeName} (${label})`, activeName, label);
+    success(`Welcome, ${activeName}`, `${villageConfig.websiteName} • ${sp.platform}`);
+    navigate('/dashboard', { replace: true });
   };
 
-  const handleQuickDemoLogin = async (role: UserRole, roleName: string) => {
-    setLoading(true);
-    try {
-      await loginWithRole(role);
-      success(`Logged in as ${roleName}`, 'Demo Session Initialized');
-      navigate('/', { replace: true });
-    } finally {
-      setLoading(false);
-    }
-  };
+  const filteredRoles =
+    categoryFilter === 'All'
+      ? DEMO_ROLES_META
+      : DEMO_ROLES_META.filter((r) => r.category === categoryFilter);
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] flex flex-col justify-between">
-      {/* Top Govt Bar */}
-      <div className="bg-[#0F2747] text-white px-4 py-2.5 text-xs flex items-center justify-between border-b border-blue-950">
-        <div className="flex items-center gap-2 max-w-full truncate">
-          <Landmark className="w-4 h-4 text-amber-400 shrink-0" />
-          <span className="font-bold tracking-wider">GOVERNMENT OF MADHYA PRADESH</span>
-          <span className="text-gray-400 hidden sm:inline">|</span>
-          <span className="text-gray-300 hidden sm:inline">Panchayat & Rural Development Department</span>
-        </div>
-        <div className="flex items-center gap-2 text-amber-300 font-semibold shrink-0">
-          <ShieldCheck className="w-4 h-4" />
-          <span>Official Digital Demo</span>
-        </div>
-      </div>
-
-      {/* Main Login Card */}
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 my-8">
-        <div className="w-full max-w-xl bg-white rounded-2xl shadow-xl border border-[#E4E7EC] overflow-hidden">
-          {/* Header Banner */}
-          <div className="bg-gradient-to-r from-[#0F2747] via-[#1769AA] to-[#16865B] p-6 sm:p-8 text-white text-center relative">
-            <div className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md mx-auto flex items-center justify-center mb-3 border border-white/20 shadow-inner">
-              <Building2 className="w-8 h-8 text-amber-300" />
+    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between">
+      {/* Top Bar */}
+      <header className="bg-[#14532D] text-white px-4 sm:px-8 py-3 border-b border-white/10">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#F59E0B] text-[#0F172A] flex items-center justify-center font-bold">
+              {villageConfig.logoText}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-              GRAMSETU
-            </h1>
-            <p className="text-sm font-medium text-blue-100 mt-1">
-              "Panchayat ka har kaam, ek digital platform par."
-            </p>
-            <div className="mt-3 inline-flex items-center gap-2 bg-black/20 px-3.5 py-1 rounded-full text-xs text-amber-300 border border-amber-300/30">
-              <span>Gram Panchayat Rampur • Waraseoni, Balaghat (M.P.)</span>
+            <div>
+              <div className="font-semibold text-sm">{villageConfig.websiteName}</div>
+              <div className="text-[11px] text-emerald-200">{sp.platform} • {villageConfig.district}, {villageConfig.state}</div>
             </div>
           </div>
 
-          <div className="p-6 sm:p-8 space-y-6">
-            {/* Standard Mobile & OTP Form */}
-            <form onSubmit={handleStandardLogin} className="space-y-4">
-              <div className="flex items-center justify-between text-xs text-[#667085] font-medium pb-1.5 border-b border-[#E4E7EC]">
-                <span className="font-bold text-[#17212B]">Official Staff / Citizen Sign In</span>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setLoginMode('otp')}
-                    className={`font-bold transition-colors ${loginMode === 'otp' ? 'text-[#1769AA]' : 'text-[#667085] hover:text-[#17212B]'}`}
-                  >
-                    OTP
-                  </button>
-                  <span>•</span>
-                  <button
-                    type="button"
-                    onClick={() => setLoginMode('password')}
-                    className={`font-bold transition-colors ${loginMode === 'password' ? 'text-[#1769AA]' : 'text-[#667085] hover:text-[#17212B]'}`}
-                  >
-                    Password
-                  </button>
-                </div>
-              </div>
+          <button
+            onClick={() => navigate('/')}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition-colors"
+          >
+            <Globe className="w-3.5 h-3.5" />
+            <span>Public Village Website</span>
+          </button>
+        </div>
+      </header>
 
+      {/* Main Content */}
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10">
+        {!SHOW_OTHER_DEMO_ROLES ? (
+          /* Sarpanch-Only Login View */
+          <div className="w-full max-w-md bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+            <div className="px-6 py-5 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center justify-between">
               <div>
-                <label className="block text-xs font-semibold text-[#17212B] mb-1">
-                  Registered Mobile Number
-                </label>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#667085]">
-                    <Smartphone className="w-4 h-4" />
-                  </div>
-                  <input
-                    type="tel"
-                    value={mobile}
-                    onChange={(e) => setMobile(e.target.value)}
-                    required
-                    placeholder="Enter 10-digit mobile number"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[#F5F7FA] border border-[#E4E7EC] rounded-lg text-sm text-[#17212B] focus:outline-none focus:border-[#1769AA] transition-colors"
-                  />
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#166534]">
+                  {villageConfig.websiteName}
                 </div>
+                <h1 className="text-lg font-semibold text-[#0F172A] mt-0.5">
+                  Sarpanch Login
+                </h1>
               </div>
+              <div className="w-10 h-10 rounded-lg bg-[#DCFCE7] text-[#14532D] flex items-center justify-center">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+            </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-[#17212B]">
-                    {loginMode === 'otp' ? 'One-Time Password (OTP)' : 'Security Password'}
-                  </label>
-                  {loginMode === 'otp' && (
-                    <span className="text-xs text-[#1769AA] font-semibold cursor-pointer">
-                      Demo OTP: <strong className="font-mono">123456</strong>
-                    </span>
-                  )}
-                </div>
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#667085]">
-                    <KeyRound className="w-4 h-4" />
+            <div className="p-6 space-y-5">
+              <div className="flex items-center gap-4 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+                <Avatar
+                  src={sp.avatar}
+                  name={sp.fullName}
+                  size="card"
+                  className="rounded-xl"
+                />
+                <div className="min-w-0">
+                  <div className="text-base font-semibold text-[#0F172A] truncate">
+                    {sp.fullName}
                   </div>
-                  <input
-                    type={loginMode === 'otp' ? 'text' : 'password'}
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                    required
-                    placeholder="Enter 6-digit OTP"
-                    className="w-full pl-10 pr-4 py-2.5 bg-[#F5F7FA] border border-[#E4E7EC] rounded-lg text-sm text-[#17212B] focus:outline-none focus:border-[#1769AA] transition-colors font-mono"
-                  />
+                  <div className="text-xs font-medium text-[#166534] mt-0.5">
+                    {sp.designation}, {villageConfig.websiteName}
+                  </div>
+                  <div className="text-[11px] text-[#64748B] mt-0.5">
+                    {sp.platform}
+                  </div>
                 </div>
               </div>
 
               <button
-                type="submit"
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-[#0F2747] hover:bg-[#173359] text-white text-sm font-bold rounded-lg shadow-xs transition-colors"
+                onClick={() => handleRoleLogin('sarpanch', sp.designation)}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#14532D] hover:bg-[#166534] text-white text-sm font-semibold transition-colors shadow-xs"
               >
-                <span>Sign In to Panchayat Portal</span>
+                <span>Login to Dashboard</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-            </form>
 
-            {/* Quick 1-Click Role Login Section */}
-            <div className="pt-4 border-t border-[#E4E7EC]">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-[#17212B] uppercase tracking-wider flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                  Instant 1-Click Demo Login
+              <div className="p-3 rounded-lg bg-[#DCFCE7]/40 border border-[#166534]/15 text-[11px] text-[#0F172A]/80 flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" />
+                <span>
+                  Demo mode active — no real credentials or OTP required. Other demo roles are currently disabled for this Sarpanch presentation.
                 </span>
-                <span className="text-xs text-[#667085]">Switch roles instantly</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => handleQuickDemoLogin('sarpanch', 'Sarpanch')}
-                  className="flex items-center gap-3 p-3 rounded-xl border border-amber-300 bg-amber-50/70 hover:bg-amber-100 text-left transition-colors group"
-                >
-                  <div className="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    सर
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[#17212B] group-hover:text-amber-900">
-                      Login as Sarpanch
-                    </div>
-                    <div className="text-[11px] text-[#667085] truncate">
-                      Smt. Sunita Bai (Full Admin)
-                    </div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleQuickDemoLogin('secretary', 'Panchayat Secretary')}
-                  className="flex items-center gap-3 p-3 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100 text-left transition-colors group"
-                >
-                  <div className="w-8 h-8 rounded-full bg-[#1769AA] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    सचि
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[#17212B] group-hover:text-blue-900">
-                      Login as Secretary
-                    </div>
-                    <div className="text-[11px] text-[#667085] truncate">
-                      Shri Mahendra Singh (Admin)
-                    </div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleQuickDemoLogin('panch', 'Ward Panch')}
-                  className="flex items-center gap-3 p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-left transition-colors group"
-                >
-                  <div className="w-8 h-8 rounded-full bg-[#16865B] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    पंच
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[#17212B] group-hover:text-emerald-900">
-                      Login as Panch Member
-                    </div>
-                    <div className="text-[11px] text-[#667085] truncate">
-                      Smt. Rekha (Ward 04)
-                    </div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleQuickDemoLogin('technical_assistant', 'Technical Assistant')}
-                  className="flex items-center gap-3 p-3 rounded-xl border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-left transition-colors group"
-                >
-                  <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    उप
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-[#17212B] group-hover:text-indigo-900">
-                      Login as Sub-Engineer
-                    </div>
-                    <div className="text-[11px] text-[#667085] truncate">
-                      Er. Amit Bisen (Works TA)
-                    </div>
-                  </div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleQuickDemoLogin('citizen', 'Citizen')}
-                  className="sm:col-span-2 flex items-center justify-between p-3 rounded-xl border border-[#E4E7EC] bg-[#F5F7FA] hover:bg-gray-100 text-left transition-colors group"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-[#0F2747] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                      ना
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-[#17212B]">
-                        Login as Citizen (Public View)
-                      </div>
-                      <div className="text-[11px] text-[#667085]">
-                        Shri Ramcharan Gautam — Track complaints, view Gram Sabha & schemes
-                      </div>
-                    </div>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-[#667085] group-hover:text-[#17212B]" />
-                </button>
-              </div>
-            </div>
-
-            {/* Disclaimer */}
-            <div className="p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-              <div>
-                <strong>Confidential Demo Environment:</strong> All citizen names, complaint records and figures are simulated mock data prepared specifically for the Panchayat digital governance presentation.
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        ) : (
+          /* Preserved Multi-Role Demo Grid Source Code (Disabled when SHOW_OTHER_DEMO_ROLES = false) */
+          <div className="max-w-7xl w-full space-y-6">
+            <div className="flex items-center gap-2 flex-wrap">
+              {(['All', 'Administration', 'Field & Delivery', 'Community', 'Oversight'] as const).map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setCategoryFilter(cat)}
+                  className={`px-4 py-2 rounded-lg text-xs font-semibold ${
+                    categoryFilter === cat
+                      ? 'bg-[#14532D] text-white'
+                      : 'bg-white border border-[#E2E8F0] text-[#64748B]'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredRoles.map((item) => {
+                const Icon = roleIcons[item.role];
+                return (
+                  <div key={item.role} className="bg-white rounded-xl border border-[#E2E8F0] p-5 flex flex-col justify-between">
+                    <div>
+                      <div className="w-10 h-10 rounded-lg bg-[#DCFCE7] text-[#14532D] flex items-center justify-center mb-3">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <h2 className="text-base font-semibold text-[#0F172A]">{item.label}</h2>
+                      <p className="text-xs text-[#64748B] mt-1">{item.description}</p>
+                    </div>
+                    <button
+                      onClick={() => handleRoleLogin(item.role, item.label)}
+                      className="mt-4 w-full py-2 rounded-lg bg-[#14532D] text-white text-xs font-semibold"
+                    >
+                      Login as Demo User
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </main>
 
-      {/* Bottom Footer */}
-      <div className="bg-white border-t border-[#E4E7EC] py-3.5 px-4 text-center text-xs text-[#667085]">
-        GRAMSETU Digital Panchayat Platform • Built for Panchayat & Rural Development Department
-      </div>
+      {/* Footer */}
+      <footer className="bg-white border-t border-[#E2E8F0] py-3.5 px-4 text-center text-xs text-[#64748B]">
+        {villageConfig.websiteName} • {sp.platform} • Developed by{' '}
+        <span className="font-semibold text-[#0F172A]">{sp.developedBy}</span>
+      </footer>
     </div>
   );
 }

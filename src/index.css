@@ -4,14 +4,14 @@
 
 @layer base {
   :root {
-    --primary-navy: #0F2747;
-    --primary-blue: #1769AA;
-    --gov-green: #16865B;
-    --light-green: #E8F5EF;
-    --bg-main: #F5F7FA;
-    --text-primary: #17212B;
-    --text-secondary: #667085;
-    --border-color: #E4E7EC;
+    --color-primary: #14532D;
+    --color-secondary: #166534;
+    --color-accent: #F59E0B;
+    --color-light-green: #DCFCE7;
+    --bg-main: #F8FAFC;
+    --text-primary: #0F172A;
+    --text-secondary: #64748B;
+    --border-color: #E2E8F0;
   }
 
   body {
@@ -76,10 +76,16 @@
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(15, 23, 42, 0.18);
   border-radius: 4px;
 }
 
 .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.32);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
 }

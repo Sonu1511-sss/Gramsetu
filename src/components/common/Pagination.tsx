@@ -85,8 +85,8 @@ export function Pagination({
                 onClick={() => onPageChange(p)}
                 className={`w-7 h-7 rounded-lg text-xs font-semibold transition-colors ${
                   currentPage === p
-                    ? 'bg-[#1769AA] text-white shadow-xs'
-                    : 'text-gray-700 hover:bg-gray-100 border border-transparent'
+                    ? 'bg-[#14532D] text-white shadow-xs'
+                    : 'text-slate-700 hover:bg-slate-100 border border-transparent'
                 }`}
               >
                 {p}

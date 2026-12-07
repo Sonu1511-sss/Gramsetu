@@ -1,449 +1,248 @@
-import { useState, useEffect } from 'react';
-import {
-  HardHat,
-  Search,
-  Filter,
-  CheckCircle2,
-  XCircle,
-  Clock,
-  Calendar,
-  Briefcase,
-  Users,
-  Plus,
-  X,
-  Phone,
-  Check,
-  Award,
-  DollarSign,
-  TrendingUp,
-  MapPin,
-  AlertCircle
-} from 'lucide-react';
-import { workerService } from '../../services/workerService';
-import { Worker, WorkerCategory } from '../../types';
-import { useLanguage } from '../../hooks/useLanguage';
-import { useToast } from '../../hooks/useToast';
+import { useState } from 'react';
+import { HardHat, Plus, CheckCircle2, Clock, Camera, X, AlertCircle } from 'lucide-react';
+import { useDemoData } from '../../context/DemoDataContext';
 import { useAuth } from '../../hooks/useAuth';
-import { formatCurrencyINR } from '../../utils/formatters';
+import { useToast } from '../../hooks/useToast';
+import { FieldReport } from '../../types';
 import { PageHeader } from '../../components/common/PageHeader';
-import { Card, CardContent } from '../../components/common/Card';
+import { Card, CardHeader, CardTitle, CardContent } from '../../components/common/Card';
 import { StatusBadge } from '../../components/common/StatusBadge';
-import { Pagination } from '../../components/common/Pagination';
+import { SafeImage } from '../../components/common/SafeImage';
+import { demoImages } from '../../assets/demoImages';
+import { formatDate } from '../../utils/formatters';
 
 export function WorkersPage() {
-  const [workers, setWorkers] = useState<Worker[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('All');
-  const [attendanceFilter, setAttendanceFilter] = useState('All');
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 8;
-
-  // Assign Work Modal
-  const [selectedWorker, setSelectedWorker] = useState<Worker | null>(null);
-  const [assignTask, setAssignTask] = useState('');
-  const [assignLocation, setAssignLocation] = useState('');
-  const [assignDeadline, setAssignDeadline] = useState('2026-11-15');
-  const [assignPriority, setAssignPriority] = useState<Worker['taskPriority']>('High');
-
-  const { lang } = useLanguage();
-  const { success } = useToast();
+  const { fieldWorkers, setFieldWorkers, fieldReports, setFieldReports, projects, addAuditLog } = useDemoData();
   const { currentUser } = useAuth();
+  const { success } = useToast();
 
-  useEffect(() => {
-    loadWorkers();
-  }, []);
+  const [tab, setTab] = useState<'reports' | 'workers' | 'sites'>('reports');
+  const [showSubmit, setShowSubmit] = useState(false);
 
-  async function loadWorkers() {
-    try {
-      const data = await workerService.getWorkers();
-      setWorkers(data);
-    } finally {
-      setLoading(false);
-    }
-  }
+  // Daily report form
+  const [workId, setWorkId] = useState(projects[0]?.workId || 'WRK-JIV-2026-01');
+  const [workersPresentCount, setWorkersPresentCount] = useState(14);
+  const [progressReported, setProgressReported] = useState(75);
+  const [activitySummary, setActivitySummary] = useState('');
+  const [inspectionNotes, setInspectionNotes] = useState('');
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState(demoImages.projects.ccRoadAfter);
 
-  const handleToggleAttendance = async (
-    workerId: string,
-    newStatus: 'Present' | 'Absent' | 'Leave'
-  ) => {
-    const updated = await workerService.updateAttendance(workerId, newStatus);
-    setWorkers((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
-    success('Attendance Updated', `${updated.name} marked ${newStatus}`);
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setPhotoPreviewUrl(reader.result);
+    };
+    reader.readAsDataURL(file);
   };
 
-  const handleAssignWork = async (e: React.FormEvent) => {
+  const toggleAttendance = (id: string, status: 'Present' | 'Absent' | 'Leave') => {
+    setFieldWorkers((prev) => prev.map((w) => (w.id === id ? { ...w, todayAttendance: status } : w)));
+    addAuditLog('Updated field attendance (demo)', 'Field Workers', `${id} → ${status}`);
+    success('Demo Attendance Updated', `Status set to ${status}.`);
+  };
+
+  const handleSubmitReport = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedWorker) return;
-    const updated = await workerService.assignWork(selectedWorker.id, {
-      task: assignTask,
-      location: assignLocation,
-      deadline: assignDeadline,
-      priority: assignPriority
-    });
-
-    setWorkers((prev) => prev.map((w) => (w.id === updated.id ? updated : w)));
-    setSelectedWorker(null);
-    setAssignTask('');
-    setAssignLocation('');
-    success('Work Assigned', `Task allocated to ${updated.name}`);
+    const project = projects.find((p) => p.workId === workId) || projects[0];
+    const newReport: FieldReport = {
+      id: `fr-${Date.now()}`,
+      workId: project.workId,
+      workTitle: project.title,
+      ward: project.ward,
+      mateName: currentUser.name,
+      date: formatDate(new Date()),
+      workersPresentCount,
+      progressReported,
+      activitySummary,
+      inspectionNotes: inspectionNotes || 'Site checked and photo evidence captured.',
+      photoPreviewUrl,
+      verificationStatus: 'Pending Verification'
+    };
+    setFieldReports((prev) => [newReport, ...prev]);
+    addAuditLog('Submitted daily site report', 'Field Workers', `${project.workId} (${progressReported}%)`);
+    success('Daily Field Report Submitted', 'Added locally for supervisor verification.');
+    setShowSubmit(false);
+    setActivitySummary('');
+    setInspectionNotes('');
   };
 
-  const filteredWorkers = workers.filter((w) => {
-    const matchesSearch =
-      w.name.toLowerCase().includes(search.toLowerCase()) ||
-      w.workerCode.toLowerCase().includes(search.toLowerCase()) ||
-      w.assignedTask.toLowerCase().includes(search.toLowerCase());
-    const matchesCategory = categoryFilter === 'All' || w.category === categoryFilter;
-    const matchesAttendance = attendanceFilter === 'All' || w.todayAttendance === attendanceFilter;
-    return matchesSearch && matchesCategory && matchesAttendance;
-  });
-
-  const total = workers.length;
-  const presentCount = workers.filter((w) => w.todayAttendance === 'Present').length;
-  const absentCount = workers.filter((w) => w.todayAttendance === 'Absent').length;
-  const leaveCount = workers.filter((w) => w.todayAttendance === 'Leave').length;
-  const presentPct = total > 0 ? Math.round((presentCount / total) * 100) : 0;
-  const dailyWageTotal = workers
-    .filter((w) => w.todayAttendance === 'Present')
-    .reduce((sum, w) => sum + w.dailyWage, 0);
-
-  // Pagination
-  const totalPages = Math.ceil(filteredWorkers.length / pageSize) || 1;
-  const paginatedWorkers = filteredWorkers.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const verifyReport = (id: string, status: FieldReport['verificationStatus']) => {
+    setFieldReports((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, verificationStatus: status, verifiedBy: currentUser.name } : r))
+    );
+    addAuditLog(`Field report ${status}`, 'Field Workers', id);
+    success('Verification Updated', `Report marked ${status}.`);
+  };
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <PageHeader
-        title={lang === 'hi' ? 'श्रमिक प्रबंधन एवं दैनिक उपस्थिति' : 'Worker Directory & Attendance'}
-        description="Daily muster roll, biometric attendance check, wage tracking and field duty assignment across 12 wards"
-        statusBadge={
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-            Today's Roll Active ({presentPct}% Present)
-          </span>
+        title="Mate & Field Worker Management"
+        description="Assigned work sites, daily attendance demonstration, site inspection logs & progress reporting"
+        badge={<span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Demo Progress Tracking Only</span>}
+        actions={
+          <button onClick={() => setShowSubmit(true)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#14532D] text-white text-xs font-bold">
+            <Plus className="w-4 h-4" /> Submit Site Report
+          </button>
         }
       />
 
-      {/* KPI Cards Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-[#667085] uppercase tracking-wider">Total Workforce</p>
-                <p className="text-2xl font-bold text-[#17212B] mt-1">{total}</p>
-                <p className="text-xs text-[#667085] mt-1">Across 4 departments</p>
-              </div>
-              <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#1769AA] flex items-center justify-center">
-                <Users className="w-5 h-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-[#667085] uppercase tracking-wider">Present Today</p>
-                <p className="text-2xl font-bold text-[#16865B] mt-1">{presentCount}</p>
-                <p className="text-xs text-emerald-600 font-medium mt-1">{presentPct}% biometric attendance</p>
-              </div>
-              <div className="w-11 h-11 rounded-xl bg-emerald-50 text-[#16865B] flex items-center justify-center">
-                <CheckCircle2 className="w-5 h-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-[#667085] uppercase tracking-wider">Absent / On Leave</p>
-                <p className="text-2xl font-bold text-[#DC3545] mt-1">{absentCount + leaveCount}</p>
-                <p className="text-xs text-[#DC3545] font-medium mt-1">{absentCount} unexcused, {leaveCount} leave</p>
-              </div>
-              <div className="w-11 h-11 rounded-xl bg-red-50 text-[#DC3545] flex items-center justify-center">
-                <XCircle className="w-5 h-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-[#667085] uppercase tracking-wider">Today's Wage Outlay</p>
-                <p className="text-2xl font-bold text-[#17212B] mt-1">{formatCurrencyINR(dailyWageTotal)}</p>
-                <p className="text-xs text-blue-600 font-medium mt-1">Direct DBT disbursal</p>
-              </div>
-              <div className="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                <DollarSign className="w-5 h-5" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-center gap-2 text-xs text-amber-900">
+        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+        <span>This module is a frontend field-progress demonstration. No official government wage approval or biometric muster integration is connected.</span>
       </div>
 
-      {/* Filter and Search Bar */}
-      <Card>
-        <CardContent className="p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 absolute left-3 top-2.5 text-[#667085]" />
-            <input
-              type="text"
-              placeholder="Search by worker name, code, or task..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full pl-9 pr-3 py-2 bg-[#F5F7FA] border border-[#E4E7EC] rounded-lg text-xs text-[#17212B] focus:outline-none focus:border-[#1769AA] transition-colors"
-            />
-          </div>
+      <div className="flex gap-2 flex-wrap">
+        {([
+          { id: 'reports', label: `Daily Site & Inspection Reports (${fieldReports.length})` },
+          { id: 'workers', label: `Field Worker Attendance Demo (${fieldWorkers.length})` },
+          { id: 'sites', label: `Assigned Work Sites (${projects.length})` }
+        ] as const).map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`px-4 py-2 rounded-lg text-xs font-bold ${
+              tab === t.id ? 'bg-[#14532D] text-white' : 'bg-white border border-[#E2E8F0] text-[#64748B]'
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto overflow-x-auto">
-            <Filter className="w-3.5 h-3.5 text-[#667085] shrink-0" />
-            <select
-              value={categoryFilter}
-              onChange={(e) => {
-                setCategoryFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="px-3 py-2 bg-[#F5F7FA] border border-[#E4E7EC] rounded-lg text-xs font-medium text-[#17212B] focus:outline-none focus:border-[#1769AA]"
-            >
-              <option value="All">All Categories</option>
-              <option value="Sanitation">Sanitation (Safai)</option>
-              <option value="Water Supply">Water Supply (Nal-Jal)</option>
-              <option value="Street Light">Street Light</option>
-              <option value="MGNREGA">MGNREGA Construction</option>
-              <option value="Maintenance">General Maintenance</option>
-            </select>
-
-            <select
-              value={attendanceFilter}
-              onChange={(e) => {
-                setAttendanceFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="px-3 py-2 bg-[#F5F7FA] border border-[#E4E7EC] rounded-lg text-xs font-medium text-[#17212B] focus:outline-none focus:border-[#1769AA]"
-            >
-              <option value="All">All Attendance</option>
-              <option value="Present">Present Only</option>
-              <option value="Absent">Absent Only</option>
-              <option value="Leave">On Leave</option>
-            </select>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Workers Table */}
-      <Card>
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#F5F7FA] text-[#667085] font-semibold uppercase tracking-wider border-b border-[#E4E7EC]">
-              <tr>
-                <th className="px-5 py-3.5">Worker Details</th>
-                <th className="px-5 py-3.5">Category & Wage</th>
-                <th className="px-5 py-3.5">Assigned Task & Ward</th>
-                <th className="px-5 py-3.5">Today's Punch</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E4E7EC]">
-              {paginatedWorkers.map((worker) => (
-                <tr key={worker.id} className="hover:bg-[#F5F7FA]/60 transition-colors">
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-[#E8F5EF] text-[#16865B] flex items-center justify-center font-bold text-sm shrink-0 border border-emerald-200">
-                        {worker.name.charAt(0)}
-                      </div>
-                      <div>
-                        <div className="font-bold text-[#17212B] text-sm">{worker.name}</div>
-                        <div className="flex items-center gap-2 text-[11px] text-[#667085] mt-0.5">
-                          <span className="font-mono">{worker.workerCode}</span>
-                          <span>•</span>
-                          <span className="flex items-center gap-1">
-                            <Phone className="w-3 h-3" />
-                            {worker.phone}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <div>
-                      <StatusBadge status={worker.category} />
-                      <div className="text-xs text-[#667085] font-medium mt-1">
-                        ₹{worker.dailyWage} / day
-                      </div>
-                    </div>
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <div className="max-w-xs">
-                      <div className="font-semibold text-[#17212B] truncate">{worker.assignedTask}</div>
-                      <div className="flex items-center gap-2 text-[11px] text-[#667085] mt-0.5">
-                        <span className="flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-[#1769AA]" />
-                          {worker.taskLocation}
-                        </span>
-                        <span>•</span>
-                        <span className={`font-semibold ${
-                          worker.taskPriority === 'High' ? 'text-[#DC3545]' : 'text-amber-600'
-                        }`}>
-                          {worker.taskPriority} Priority
-                        </span>
-                      </div>
-                    </div>
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleToggleAttendance(worker.id, 'Present')}
-                        className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
-                          worker.todayAttendance === 'Present'
-                            ? 'bg-[#16865B] text-white shadow-xs'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                        }`}
-                      >
-                        P
-                      </button>
-                      <button
-                        onClick={() => handleToggleAttendance(worker.id, 'Absent')}
-                        className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
-                          worker.todayAttendance === 'Absent'
-                            ? 'bg-[#DC3545] text-white shadow-xs'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                        }`}
-                      >
-                        A
-                      </button>
-                      <button
-                        onClick={() => handleToggleAttendance(worker.id, 'Leave')}
-                        className={`px-2.5 py-1 rounded text-[11px] font-bold transition-all ${
-                          worker.todayAttendance === 'Leave'
-                            ? 'bg-amber-500 text-white shadow-xs'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                        }`}
-                      >
-                        L
-                      </button>
-                    </div>
-                  </td>
-
-                  <td className="px-5 py-4 text-right">
-                    <button
-                      onClick={() => {
-                        setSelectedWorker(worker);
-                        setAssignTask(worker.assignedTask);
-                        setAssignLocation(worker.taskLocation);
-                      }}
-                      className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-[#1769AA] font-bold rounded-lg text-xs transition-colors"
-                    >
-                      Assign Task
+      {tab === 'reports' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {fieldReports.map((r) => (
+            <Card key={r.id} hoverEffect>
+              <SafeImage src={r.photoPreviewUrl} alt={r.workTitle} ratio="4/3" className="rounded-t-xl" />
+              <CardContent className="p-5 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-bold text-[#14532D]">{r.workId}</span>
+                  <StatusBadge status={r.verificationStatus} />
+                </div>
+                <h3 className="font-bold text-sm text-[#0F172A]">{r.workTitle}</h3>
+                <p className="text-[#64748B] leading-relaxed">{r.activitySummary}</p>
+                <div className="bg-[#F8FAFC] p-2.5 rounded-lg border border-[#E2E8F0] text-[11px] space-y-1">
+                  <div><strong>Mate:</strong> {r.mateName} • <strong>Date:</strong> {r.date}</div>
+                  <div><strong>Workers Present:</strong> {r.workersPresentCount} • <strong>Reported Progress:</strong> {r.progressReported}%</div>
+                </div>
+                {r.verificationStatus === 'Pending Verification' && (
+                  <div className="flex gap-2 pt-2">
+                    <button onClick={() => verifyReport(r.id, 'Verified')} className="flex-1 py-1.5 rounded-lg bg-[#14532D] text-white font-bold">
+                      Verify Report
                     </button>
-                  </td>
+                    <button onClick={() => verifyReport(r.id, 'Needs Clarification')} className="px-3 py-1.5 rounded-lg border border-[#E2E8F0] font-semibold">
+                      Clarify
+                    </button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {tab === 'workers' && (
+        <Card>
+          <CardContent className="p-0 overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#F8FAFC] text-[#64748B] font-semibold uppercase border-b border-[#E2E8F0]">
+                <tr>
+                  <th className="px-5 py-3.5">Worker & Code</th>
+                  <th className="px-5 py-3.5">Role & Ward</th>
+                  <th className="px-5 py-3.5">Assigned Site</th>
+                  <th className="px-5 py-3.5">Demo Attendance Toggle</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </CardContent>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {fieldWorkers.map((w) => (
+                  <tr key={w.id} className="hover:bg-[#F8FAFC]">
+                    <td className="px-5 py-3.5">
+                      <div className="font-bold text-[#0F172A]">{w.name}</div>
+                      <div className="font-mono text-[11px] text-[#64748B]">{w.workerCode} • {w.phone}</div>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="font-semibold">{w.role}</div>
+                      <div className="text-[11px] text-[#64748B]">Ward {String(w.ward).padStart(2, '0')}</div>
+                    </td>
+                    <td className="px-5 py-3.5 text-[#0F172A]">{w.assignedSiteName}</td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex gap-1.5">
+                        {(['Present', 'Absent', 'Leave'] as const).map((st) => (
+                          <button
+                            key={st}
+                            onClick={() => toggleAttendance(w.id, st)}
+                            className={`px-2.5 py-1 rounded font-bold text-[11px] ${
+                              w.todayAttendance === st ? 'bg-[#14532D] text-white' : 'bg-[#F8FAFC] border border-[#E2E8F0] text-[#64748B]'
+                            }`}
+                          >
+                            {st}
+                          </button>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      )}
 
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-          totalItems={filteredWorkers.length}
-          pageSize={pageSize}
-        />
-      </Card>
+      {tab === 'sites' && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {projects.map((p) => (
+            <Card key={p.id}>
+              <CardContent className="p-4 text-xs space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="font-mono font-bold text-[#14532D]">{p.workId}</span>
+                  <StatusBadge status={p.status} />
+                </div>
+                <div className="font-bold text-sm text-[#0F172A]">{p.title}</div>
+                <div className="text-[#64748B]">Ward {p.ward} • Workers Engaged: {p.workersEngaged} • Progress: {p.progress}%</div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
-      {/* Assign Work Modal */}
-      {selectedWorker && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className="bg-white rounded-xl shadow-2xl border border-[#E4E7EC] max-w-md w-full p-6">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E4E7EC] mb-4">
-              <div>
-                <h3 className="text-base font-bold text-[#17212B]">
-                  Assign Duty: {selectedWorker.name}
-                </h3>
-                <p className="text-xs text-[#667085]">{selectedWorker.category} • {selectedWorker.workerCode}</p>
-              </div>
-              <button onClick={() => setSelectedWorker(null)} className="text-[#667085] hover:text-[#17212B]">
-                <X className="w-5 h-5" />
-              </button>
+      {showSubmit && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 border border-[#E2E8F0]">
+            <div className="flex justify-between items-center pb-3 border-b border-[#E2E8F0] mb-4">
+              <h3 className="text-base font-bold text-[#0F172A] flex items-center gap-2"><HardHat className="w-4 h-4 text-[#14532D]" /> Submit Daily Field Report</h3>
+              <button onClick={() => setShowSubmit(false)}><X className="w-5 h-5 text-[#64748B]" /></button>
             </div>
-
-            <form onSubmit={handleAssignWork} className="space-y-4 text-xs">
+            <form onSubmit={handleSubmitReport} className="space-y-3 text-xs">
               <div>
-                <label className="block font-semibold text-[#17212B] mb-1">Assigned Task Description</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Ward 4 drain desilting & bleaching"
-                  value={assignTask}
-                  onChange={(e) => setAssignTask(e.target.value)}
-                  className="w-full p-2.5 bg-[#F5F7FA] border border-[#E4E7EC] rounded-lg text-xs text-[#17212B]"
-                />
+                <label className="block font-semibold mb-1">Work Site</label>
+                <select value={workId} onChange={(e) => setWorkId(e.target.value)} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
+                  {projects.map((p) => <option key={p.id} value={p.workId}>{p.workId} — {p.title}</option>)}
+                </select>
               </div>
-
-              <div>
-                <label className="block font-semibold text-[#17212B] mb-1">Location / Ward</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="e.g. Ward 04, Ambedkar Chowk"
-                  value={assignLocation}
-                  onChange={(e) => setAssignLocation(e.target.value)}
-                  className="w-full p-2.5 bg-[#F5F7FA] border border-[#E4E7EC] rounded-lg text-xs text-[#17212B]"
-                />
-              </div>
-
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-[#17212B] mb-1">Priority</label>
-                  <select
-                    value={assignPriority}
-                    onChange={(e) => setAssignPriority(e.target.value as any)}
-                    className="w-full p-2.5 bg-[#F5F7FA] border border-[#E4E7EC] rounded-lg text-xs text-[#17212B]"
-                  >
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Low">Low</option>
-                  </select>
+                  <label className="block font-semibold mb-1">Workers Present</label>
+                  <input type="number" min={1} value={workersPresentCount} onChange={(e) => setWorkersPresentCount(Number(e.target.value))} className="w-full p-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
                 </div>
-
                 <div>
-                  <label className="block font-semibold text-[#17212B] mb-1">Target Completion</label>
-                  <input
-                    type="date"
-                    value={assignDeadline}
-                    onChange={(e) => setAssignDeadline(e.target.value)}
-                    className="w-full p-2 bg-[#F5F7FA] border border-[#E4E7EC] rounded-lg text-xs text-[#17212B]"
-                  />
+                  <label className="block font-semibold mb-1">Progress (%)</label>
+                  <input type="number" min={0} max={100} value={progressReported} onChange={(e) => setProgressReported(Number(e.target.value))} className="w-full p-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
                 </div>
               </div>
-
-              <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedWorker(null)}
-                  className="px-4 py-2 border border-[#E4E7EC] text-[#17212B] font-semibold rounded-lg text-xs hover:bg-[#F5F7FA]"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-4 py-2 bg-[#1769AA] hover:bg-[#135487] text-white font-bold rounded-lg text-xs shadow-xs"
-                >
-                  Save Duty Allocation
-                </button>
+              <div>
+                <label className="block font-semibold mb-1">Daily Activity Summary</label>
+                <textarea required rows={3} value={activitySummary} onChange={(e) => setActivitySummary(e.target.value)} placeholder="Work completed today..." className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
+              </div>
+              <div>
+                <label className="block font-semibold mb-1 flex items-center gap-1"><Camera className="w-3.5 h-3.5" /> Photo Evidence Preview</label>
+                <input type="file" accept="image/*" onChange={handlePhotoChange} className="w-full text-[11px]" />
+              </div>
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#E2E8F0]">
+                <button type="button" onClick={() => setShowSubmit(false)} className="px-4 py-2 rounded-lg border border-[#E2E8F0]">Cancel</button>
+                <button type="submit" className="px-4 py-2 rounded-lg bg-[#14532D] text-white font-bold">Submit Report</button>
               </div>
             </form>
           </div>

@@ -12,7 +12,11 @@ export function useAuth() {
       setCurrentUserRaw(authService.getCurrentUser());
     };
     window.addEventListener('gramsetu_auth_change', handleAuthChange);
-    return () => window.removeEventListener('gramsetu_auth_change', handleAuthChange);
+    window.addEventListener('storage', handleAuthChange);
+    return () => {
+      window.removeEventListener('gramsetu_auth_change', handleAuthChange);
+      window.removeEventListener('storage', handleAuthChange);
+    };
   }, []);
 
   const loginWithRole = async (role: UserRole) => {
@@ -47,13 +51,7 @@ export function useAuth() {
     }
   };
 
-  const hasAccess = (requiredRoles?: UserRole[]) => {
-    if (!currentUserRaw) return false;
-    return authService.checkPermission(currentUserRaw, requiredRoles);
-  };
-
-  // Safe fallback for UI properties
-  const user = currentUserRaw || mockUsers.sarpanch;
+  const user = currentUserRaw || mockUsers.citizen;
 
   return {
     currentUser: user,
@@ -63,9 +61,8 @@ export function useAuth() {
     loginWithRole,
     loginWithCredentials,
     logout,
-    hasAccess,
     isSarpanch: currentUserRaw?.role === 'sarpanch',
     isSecretary: currentUserRaw?.role === 'secretary',
-    isCitizen: currentUserRaw?.role === 'citizen'
+    isCitizen: currentUserRaw?.role === 'citizen',
   };
 }

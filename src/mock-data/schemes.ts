@@ -2,210 +2,218 @@ import { Scheme } from '../types';
 
 export const mockSchemes: Scheme[] = [
   {
-    id: 'sch-001',
+    id: 'sch-1',
     code: 'PMAY-G',
-    name: 'Pradhan Mantri Awas Yojana – Gramin (PMAY-G)',
-    nameHindi: 'प्रधानमंत्री आवास योजना - ग्रामीण',
+    name: 'Pradhan Mantri Awas Yojana – Gramin',
+    nameHindi: 'प्रधानमंत्री आवास योजना – ग्रामीण',
     category: 'Housing',
-    department: 'Ministry of Rural Development, Govt. of India',
-    benefits: 'Financial assistance of ₹1,20,000 in 3 installments + 90 days MGNREGA wages (approx ₹20,400) + ₹12,000 for toilet construction under SBM-G.',
+    department: 'Ministry of Rural Development (Demo Info)',
+    description: 'Financial assistance for eligible rural families living in kutcha or dilapidated houses to construct a pucca home with basic amenities.',
+    benefits: '₹1,20,000 financial grant in plain areas (DBT in 3 installments) + 90 days MGNREGA wage convergence + ₹12,000 toilet assistance.',
     eligibilityCriteria: [
-      'Households living in kutcha or dilapidated houses',
-      'Listed in Awaas+ / SECC 2011 priority list',
-      'Should not own a motorized 3/4 wheeler or agricultural equipment (tractor/harvester)',
-      'No family member in regular government service or paying income tax'
+      'Family listed in SECC / Awas+ priority verification list',
+      'Living in kutcha wall and kutcha roof shelter or zero-room house',
+      'No adult member owns a pucca house anywhere in India'
     ],
-    requiredDocuments: [
-      'Aadhaar Card of head and family members',
-      'Bank Passbook linked to Aadhaar (DBT active)',
-      'Job Card number (MGNREGA)',
-      'Consent form & Affidavit of land ownership',
-      'Photograph of existing kutcha shelter'
-    ],
-    applicationProcess: 'Verification by Gram Rojgar Sahayak & Panchayat Secretary → Gram Sabha social approval → Geo-tagging of kutcha house on AwaasApp → Approval by Janpad Panchayat Waraseoni → Installment disbursement directly to Aadhaar bank account.',
+    requiredDocuments: ['Aadhaar Card', 'Samagra Family ID', 'Bank Passbook (DBT linked)', 'MGNREGA Job Card'],
+    applicationProcess: 'Gram Sabha priority verification followed by CSC/Panchayat Secretary portal geo-tagging and sanction.',
     officialPortalUrl: 'https://pmayg.nic.in',
-    enrolledBeneficiaries: 246,
-    pendingApplications: 38,
-    sanctionedAmount: '₹2.95 Crore',
-    isNew: false
+    enrolledBeneficiaries: 164,
+    pendingApplications: 22,
+    sanctionedAmount: '₹1,96,80,000 (Demo)',
+    isNew: true,
+    isDemoContent: true
   },
   {
-    id: 'sch-002',
+    id: 'sch-2',
     code: 'PM-KISAN',
     name: 'PM Kisan Samman Nidhi Yojana',
     nameHindi: 'प्रधानमंत्री किसान सम्मान निधि योजना',
     category: 'Agriculture',
-    department: 'Ministry of Agriculture and Farmers Welfare',
-    benefits: 'Direct income support of ₹6,000 per year in 3 equal installments of ₹2,000 each every 4 months directly into bank accounts.',
+    department: 'Ministry of Agriculture & Farmers Welfare (Demo Info)',
+    description: 'Direct annual income support for small and marginal landholding farmer families to meet crop input expenses.',
+    benefits: '₹6,000 per year transferred directly to farmer bank accounts in three equal ₹2,000 installments (+ ₹4,000 state top-up where applicable).',
     eligibilityCriteria: [
-      'Small and marginal farmer families with cultivable landholding in revenue records',
-      'Completed e-KYC on PM-Kisan portal',
-      'Bank account seeded with Aadhaar and NPCI DBT enabled',
-      'Excludes institutional landholders and professional tax payers'
+      'Cultivable landholding family registered in revenue Khasra records',
+      'Aadhaar e-KYC and land seeding completed',
+      'Non-institutional taxpayer exclusion criteria satisfied'
     ],
-    requiredDocuments: [
-      'Land Ownership Document (Khasra / Khatauni / B-1)',
-      'Aadhaar Card',
-      'Bank Account Passbook (IFSC & Account number)',
-      'Active Mobile number linked with Aadhaar OTP'
-    ],
-    applicationProcess: 'Self-registration on PM-Kisan portal or through Panchayat CSC Operator → Patwari verification of land records → State nodal officer approval → Direct transfer via DBT.',
+    requiredDocuments: ['Land Record (Khasra / B1)', 'Aadhaar Card', 'Bank Account Passbook', 'Registered Mobile Number'],
+    applicationProcess: 'Apply via CSC / Patwari verification and online e-KYC on PM-Kisan portal.',
     officialPortalUrl: 'https://pmkisan.gov.in',
-    enrolledBeneficiaries: 685,
-    pendingApplications: 19,
-    sanctionedAmount: '₹41.10 Lakh / yr',
-    isNew: false
+    enrolledBeneficiaries: 482,
+    pendingApplications: 14,
+    sanctionedAmount: '₹28,92,000 / yr (Demo)',
+    isDemoContent: true
   },
   {
-    id: 'sch-003',
-    code: 'LADLI-BEHNA',
-    name: 'Mukhyamantri Ladli Behna Yojana (MP)',
-    nameHindi: 'मुख्यमंत्री लाड़ली बहना योजना',
-    category: 'Women & Child',
-    department: 'Department of Women & Child Development, Govt. of MP',
-    benefits: 'Monthly financial assistance of ₹1,250 deposited directly into the bank accounts of eligible women on the 10th of every month.',
+    id: 'sch-3',
+    code: 'AYUSHMAN',
+    name: 'Ayushman Bharat – PM Jan Arogya Yojana',
+    nameHindi: 'आयुष्मान भारत – प्रधानमंत्री जन आरोग्य योजना',
+    category: 'Health',
+    department: 'National Health Authority (Demo Info)',
+    description: 'Cashless secondary and tertiary hospitalization health coverage for economically vulnerable families.',
+    benefits: 'Up to ₹5,00,000 cashless medical coverage per family per year across empanelled public and private hospitals.',
     eligibilityCriteria: [
-      'Resident woman of Madhya Pradesh aged 21 to 60 years',
-      'Married, widowed, divorced, or abandoned woman',
-      'Combined annual family income less than ₹2.5 Lakh',
-      'Family must own less than 5 acres of agricultural land'
+      'SECC / Ration Card (BPL / Antyodaya) eligible households',
+      'Senior citizens 70+ under expanded coverage guidelines'
     ],
-    requiredDocuments: [
-      'Samagra Family ID and Individual Member ID',
-      'Aadhaar Card with biometric e-KYC',
-      'Personal Bank Account linked with DBT (joint accounts not accepted)',
-      'Active Mobile number for OTP verification'
-    ],
-    applicationProcess: 'Camp organized at Panchayat Bhawan → Operator enters Samagra and Aadhaar details → Live photo capture → e-KYC verification → Final acknowledgement issued.',
-    officialPortalUrl: 'https://cmladlibahna.mp.gov.in',
-    enrolledBeneficiaries: 890,
-    pendingApplications: 24,
-    sanctionedAmount: '₹1.33 Crore / yr',
-    isNew: true
+    requiredDocuments: ['Aadhaar Card', 'Ration Card / Samagra ID', 'Registered Mobile OTP'],
+    applicationProcess: 'Visit Panchayat CSC or Health Sub-Centre for instant biometric Golden Card generation.',
+    officialPortalUrl: 'https://beneficiary.nha.gov.in',
+    enrolledBeneficiaries: 690,
+    pendingApplications: 28,
+    sanctionedAmount: 'Health Cover ₹5L/Family (Demo)',
+    isDemoContent: true
   },
   {
-    id: 'sch-004',
+    id: 'sch-4',
+    code: 'PENSION',
+    name: 'Indira Gandhi National Old Age & Widow Pension',
+    nameHindi: 'सामाजिक सुरक्षा वृद्धावस्था एवं विधवा पेंशन योजना',
+    category: 'Pension',
+    department: 'Social Justice & Empowerment Dept (Demo Info)',
+    description: 'Monthly social security pension for senior citizens (60+), widows, and differently-abled residents from BPL families.',
+    benefits: '₹600 – ₹1,000 monthly pension credited directly into beneficiary bank account.',
+    eligibilityCriteria: [
+      'Resident of Gram Panchayat Jivnara aged 60+ (or eligible widow/divyang)',
+      'Listed under BPL / Social Security Samagra portal'
+    ],
+    requiredDocuments: ['Age Proof / Aadhaar', 'BPL / Samagra Card', 'Bank Passbook', '2 Passport Photos'],
+    applicationProcess: 'Submit application at Gram Panchayat Bhawan for Secretary verification & Janpad sanction.',
+    officialPortalUrl: 'https://nsap.nic.in',
+    enrolledBeneficiaries: 138,
+    pendingApplications: 7,
+    sanctionedAmount: '₹9,93,600 / yr (Demo)',
+    isDemoContent: true
+  },
+  {
+    id: 'sch-5',
     code: 'MGNREGA',
-    name: 'Mahatma Gandhi NREGA (Rural Employment Guarantee)',
+    name: 'Mahatma Gandhi National Rural Employment Guarantee',
     nameHindi: 'महात्मा गांधी राष्ट्रीय ग्रामीण रोजगार गारंटी योजना',
     category: 'Employment',
-    department: 'Department of Panchayat and Rural Development',
-    benefits: 'Guaranteed 100 days of wage employment in a financial year to every rural household whose adult members volunteer to do unskilled manual work at ₹243/day wage rate.',
+    department: 'Department of Rural Development (Demo Info)',
+    description: 'Guaranteed wage employment up to 100 days per financial year to rural households for unskilled manual work on village assets.',
+    benefits: 'Guaranteed daily wages via DBT plus creation of durable village roads, ponds, and irrigation structures.',
     eligibilityCriteria: [
-      'Adult members of any rural household residing in Rampur GP',
-      'Willing to do manual unskilled work',
-      'Possessing an active MGNREGA Job Card issued by Rampur Panchayat'
+      'Adult members (18+) of rural households willing to perform unskilled manual work',
+      'Valid Panchayat Job Card holder'
     ],
-    requiredDocuments: [
-      'Passport size photograph of adult applicants',
-      'Aadhaar Card',
-      'Bank / Post Office account details',
-      'Ration Card / Voter ID for address verification'
-    ],
-    applicationProcess: 'Submit written or verbal demand for work to Gram Rojgar Sahayak (GRS) → Muster roll entry generated on NregaSoft → SMS notification to worker → Weekly bank payment directly to Aadhaar account.',
+    requiredDocuments: ['Aadhaar Card', 'Bank Account Details', 'Passport Photo', 'Family Samagra ID'],
+    applicationProcess: 'Apply for Job Card through Gram Rojgar Sahayak (GRS) at Panchayat Bhawan.',
     officialPortalUrl: 'https://nrega.nic.in',
-    enrolledBeneficiaries: 1140,
-    pendingApplications: 12,
-    sanctionedAmount: '₹84.60 Lakh',
-    isNew: false
-  },
-  {
-    id: 'sch-005',
-    code: 'AB-PMJAY',
-    name: 'Ayushman Bharat PM Jan Arogya Yojana (AB-PMJAY)',
-    nameHindi: 'आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना',
-    category: 'Health',
-    department: 'National Health Authority & MP State Health Agency',
-    benefits: 'Cashless secondary and tertiary hospitalization cover of up to ₹5,00,000 per family per year in empanelled public and private hospitals across India.',
-    eligibilityCriteria: [
-      'Families identified in SECC rural deprivation criteria (D1 to D7)',
-      'All senior citizens aged 70 years and above (Ayushman Vay Vandana Card with ₹5 Lakh separate cover)',
-      'Holders of NFSA Priority Household ration cards'
-    ],
-    requiredDocuments: [
-      'Aadhaar Card',
-      'Ration Card (Samagra BPL / Priority card)',
-      'Active mobile number'
-    ],
-    applicationProcess: 'Visit Panchayat CSC or Sub-Health Center Rampur → Biometric or Iris e-KYC verification → Instant Golden Card PVC generation → Present at any empanelled hospital for cashless treatment.',
-    officialPortalUrl: 'https://beneficiary.nha.gov.in',
-    enrolledBeneficiaries: 2450,
-    pendingApplications: 45,
-    sanctionedAmount: '₹5 Lakh coverage/family',
-    isNew: false
-  },
-  {
-    id: 'sch-006',
-    code: 'JAL-JEEVAN',
-    name: 'Jal Jeevan Mission (Har Ghar Jal)',
-    nameHindi: 'जल जीवन मिशन - हर घर जल',
-    category: 'Rural Development',
-    department: 'Public Health Engineering Department (PHED)',
-    benefits: 'Functional Household Tap Connection (FHTC) providing 55 litres per capita per day (lpcd) of potable drinking water on a regular and long-term basis.',
-    eligibilityCriteria: [
-      'All permanent residential households situated in all 12 Wards of Gram Panchayat Rampur',
-      'Schools, Anganwadi centres and Community buildings'
-    ],
-    requiredDocuments: [
-      'Property / House tax assessment number',
-      'Aadhaar Card of household head',
-      'Consent declaration for water metering / maintenance user fee'
-    ],
-    applicationProcess: 'Village Water & Sanitation Committee (VWSC) survey → Pipeline extension to lane → Free meter and tap installation → Water quality testing by village Jal Sakhi kit.',
-    officialPortalUrl: 'https://jaljeevanmission.gov.in',
-    enrolledBeneficiaries: 1240,
-    pendingApplications: 85,
-    sanctionedAmount: '₹1.15 Crore',
-    isNew: false
-  },
-  {
-    id: 'sch-007',
-    code: 'PM-UJJWALA',
-    name: 'Pradhan Mantri Ujjwala Yojana 2.0 (Free LPG)',
-    nameHindi: 'प्रधानमंत्री उज्ज्वला योजना २.०',
-    category: 'Social Security',
-    department: 'Ministry of Petroleum and Natural Gas',
-    benefits: 'Deposit-free LPG cylinder connection + first refill free + free gas stove (chulha) to adult women of poor households.',
-    eligibilityCriteria: [
-      'Adult woman from BPL/SC/ST household without existing LPG connection',
-      'Not possessing any domestic LPG connection in the same household'
-    ],
-    requiredDocuments: [
-      'Aadhaar Card of applicant and adult family members',
-      'Ration Card / BPL certificate',
-      'Bank Passbook with DBT active',
-      'Declaration of 14-point exclusion criteria'
-    ],
-    applicationProcess: 'Submit application through Panchayat Operator to Waraseoni Indane Gas Agency → Physical address verification → Delivery of gas cylinder kit at Panchayat Bhawan.',
-    officialPortalUrl: 'https://www.pmuy.gov.in',
     enrolledBeneficiaries: 410,
-    pendingApplications: 14,
-    sanctionedAmount: '₹1,600 / connection subsidy',
-    isNew: false
+    pendingApplications: 19,
+    sanctionedAmount: '₹42,50,000 Wages (Demo)',
+    isDemoContent: true
   },
   {
-    id: 'sch-008',
-    code: 'SAMAGRA-SHIKSHA',
-    name: 'Free Uniform, Bicycle & Textbook Scheme for Rural Students',
-    nameHindi: 'निःशुल्क पाठ्यपुस्तक, गणवेश एवं साइकिल योजना',
-    category: 'Education',
-    department: 'School Education Department, Govt. of MP',
-    benefits: 'Free textbooks, 2 sets of uniform annually, and free bicycles to Class 6 & Class 9 rural students residing more than 2km from school.',
+    id: 'sch-6',
+    code: 'POST-MATRIC',
+    name: 'State Post-Matric & Merit Student Scholarship',
+    nameHindi: 'पोस्ट-मैट्रिक एवं मेधावी छात्रवृत्ति योजना',
+    category: 'Scholarship',
+    department: 'Tribal / Higher Education Dept (Demo Info)',
+    description: 'Tuition fee reimbursement and annual academic stipend for village students pursuing Class 11–12, ITI, Diploma, or Graduation.',
+    benefits: '₹3,500 – ₹18,000 annual scholarship support directly into student bank account.',
     eligibilityCriteria: [
-      'Enrolled students in Govt. Primary, Middle and High School Rampur',
-      'Bicycle eligibility for students travelling from hamlets like Talab Para & Purani Basti'
+      'Permanent resident enrolled in recognized school/college/ITI',
+      'Minimum 75% attendance & family income criteria as per state norms'
     ],
-    requiredDocuments: [
-      'Student Samagra ID',
-      'School Admission Number / Scholar No.',
-      'Bank account of student / parent'
+    requiredDocuments: ['Previous Marksheet', 'Bonafide Certificate', 'Income & Caste Certificate', 'Aadhaar-linked Bank Account'],
+    applicationProcess: 'Online registration on State Scholarship Portal verified by institution.',
+    officialPortalUrl: 'https://scholarships.gov.in',
+    enrolledBeneficiaries: 192,
+    pendingApplications: 15,
+    sanctionedAmount: '₹14,40,000 (Demo)',
+    isNew: true,
+    isDemoContent: true
+  },
+  {
+    id: 'sch-7',
+    code: 'LADLI-BEHNA',
+    name: 'Mukhyamantri Ladli Behna & SHG Empowerment',
+    nameHindi: 'मुख्यमंत्री लाड़ली बहना एवं महिला स्व-सहायता समूह योजना',
+    category: 'Women Welfare',
+    department: 'Women & Child Development Dept (Demo Info)',
+    description: 'Monthly economic independence transfer and low-interest SHG livelihood credit support for women residents.',
+    benefits: '₹1,250 monthly direct bank transfer + Self-Help Group revolving fund support.',
+    eligibilityCriteria: [
+      'Local resident married/widow woman aged 21–60 years',
+      'Family annual income below ₹2.5 Lakh and DBT-enabled bank account'
     ],
-    applicationProcess: 'Automated through Shiksha Portal verified by Headmaster and Panchayat Education Committee.',
-    officialPortalUrl: 'https://shikshaportal.mp.gov.in',
-    enrolledBeneficiaries: 380,
-    pendingApplications: 8,
-    sanctionedAmount: '₹12.40 Lakh',
-    isNew: false
+    requiredDocuments: ['Samagra ID (e-KYC completed)', 'Aadhaar Card', 'DBT-Enabled Bank Account'],
+    applicationProcess: 'Verification at Panchayat CSC Desk & Gram Sabha enrollment camp.',
+    officialPortalUrl: 'https://cmladlibahna.mp.gov.in',
+    enrolledBeneficiaries: 518,
+    pendingApplications: 11,
+    sanctionedAmount: '₹77,70,000 / yr (Demo)',
+    isDemoContent: true
+  },
+  {
+    id: 'sch-8',
+    code: 'SOIL-CROP',
+    name: 'Krishi Sinchai, Soil Health & Seed Subsidy Scheme',
+    nameHindi: 'कृषि सिंचाई, मृदा स्वास्थ्य एवं बीज अनुदान योजना',
+    category: 'Agriculture',
+    department: 'Agriculture & Farmers Welfare (Demo Info)',
+    description: 'Subsidized sprinkler/drip irrigation kits, free soil testing cards, and high-yield certified seeds.',
+    benefits: 'Up to 50% subsidy on micro-irrigation kits & ₹400/quintal certified seed assistance.',
+    eligibilityCriteria: [
+      'Registered farmer with valid Khasra & Kisan Credit Card / Bank Account',
+      'Priority for small & marginal farmers'
+    ],
+    requiredDocuments: ['Khasra B1 Copy', 'Aadhaar Card', 'Bank Passbook', 'Quotation from Approved Dealer'],
+    applicationProcess: 'Online application via MP Krishi / Farmer Welfare portal or Block Agriculture Officer.',
+    officialPortalUrl: 'https://farmer.mp.gov.in',
+    enrolledBeneficiaries: 265,
+    pendingApplications: 18,
+    sanctionedAmount: '₹18,20,000 (Demo)',
+    isDemoContent: true
+  },
+  {
+    id: 'sch-9',
+    code: 'SKILL-INDIA',
+    name: 'Rural Youth Digital & Technical Skill Mission',
+    nameHindi: 'ग्रामीण युवा डिजिटल एवं तकनीकी कौशल प्रशिक्षण योजना',
+    category: 'Education',
+    department: 'Skill Development & Entrepreneurship (Demo Info)',
+    description: 'Free 3-month certified vocational training in Electrician, Solar Technician, Tally/Computer Operator, and Tailoring.',
+    benefits: 'Free training + government certificate + placement assistance at Block/District level.',
+    eligibilityCriteria: [
+      'Village youth aged 18–32 years',
+      'Minimum 8th / 10th pass depending on trade'
+    ],
+    requiredDocuments: ['Aadhaar Card', 'School Marksheet', 'Passport Photos'],
+    applicationProcess: 'Register at Panchayat Skill Desk or Career Guidance module on this portal.',
+    officialPortalUrl: 'https://www.skillindiadigital.gov.in',
+    enrolledBeneficiaries: 84,
+    pendingApplications: 21,
+    sanctionedAmount: 'Free Certification (Demo)',
+    isNew: true,
+    isDemoContent: true
+  },
+  {
+    id: 'sch-10',
+    code: 'JJM-NALJAL',
+    name: 'Jal Jeevan Mission – Har Ghar Jal',
+    nameHindi: 'जल जीवन मिशन – हर घर नल से जल',
+    category: 'Rural Development',
+    department: 'Public Health Engineering Dept (Demo Info)',
+    description: 'Functional household tap water connection (FHTC) providing clean metered drinking water to every household.',
+    benefits: 'Assured 55 LPCD treated tap water supply to every home in all 10 wards.',
+    eligibilityCriteria: [
+      'All permanent households in Gram Panchayat Jivnara',
+      'Monthly Gram Jal Samiti maintenance contribution compliance'
+    ],
+    requiredDocuments: ['Household Ref ID', 'Aadhaar Card of Head of Family'],
+    applicationProcess: 'Automatic ward-wise coverage through Gram Panchayat Jal Samiti.',
+    officialPortalUrl: 'https://jaljeevanmission.gov.in',
+    enrolledBeneficiaries: 810,
+    pendingApplications: 42,
+    sanctionedAmount: '₹64,00,000 Infra (Demo)',
+    isDemoContent: true
   }
 ];
-

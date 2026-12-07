@@ -1,12 +1,28 @@
 export type UserRole =
+  | 'super_admin'
   | 'sarpanch'
   | 'up_sarpanch'
-  | 'secretary'
   | 'panch'
-  | 'operator'
-  | 'technical_assistant'
+  | 'secretary'
+  | 'sahayak_secretary'
   | 'gram_rojgar_sahayak'
-  | 'citizen';
+  | 'kotwar'
+  | 'mate'
+  | 'citizen'
+  | 'student'
+  | 'farmer'
+  | 'professional'
+  | 'business_owner'
+  | 'block_officer';
+
+export interface DemoRoleMeta {
+  role: UserRole;
+  label: string;
+  labelHindi: string;
+  description: string;
+  badge: string;
+  category: 'Administration' | 'Field & Delivery' | 'Community' | 'Oversight';
+}
 
 export interface User {
   id: string;
@@ -21,6 +37,60 @@ export interface User {
   panchayatName: string;
   district: string;
   state: string;
+  email?: string;
+}
+
+export interface Citizen {
+  id: string;
+  photo: string;
+  fullName: string;
+  fullNameHindi?: string;
+  mobile: string;
+  wardNumber: number;
+  occupation:
+    | 'Farmer'
+    | 'Student'
+    | 'Business Owner'
+    | 'Professional'
+    | 'Daily Wage Worker'
+    | 'Homemaker'
+    | 'Government Employee'
+    | 'Artisan';
+  education: 'Primary' | 'High School' | 'Higher Secondary' | 'Graduate' | 'Post Graduate' | 'Diploma / ITI';
+  householdRef: string;
+  registrationDate: string;
+  verificationStatus: 'Verified' | 'Pending' | 'Needs Update';
+  gender: 'Male' | 'Female' | 'Other';
+  age: number;
+}
+
+export interface Household {
+  id: string;
+  householdRef: string;
+  headOfFamily: string;
+  wardNumber: number;
+  memberCount: number;
+  rationCategory: 'APL' | 'BPL' | 'Antyodaya';
+  houseType: 'Pucca' | 'Semi-Pucca' | 'Kutcha';
+  tapWaterConnection: boolean;
+  electricityConnection: boolean;
+  toiletFacility: boolean;
+  mobile: string;
+  address: string;
+}
+
+export interface WardInfo {
+  id: string;
+  wardNumber: number;
+  wardName: string;
+  panchName: string;
+  panchContact: string;
+  population: number;
+  households: number;
+  activeProjects: number;
+  openComplaints: number;
+  streetLights: number;
+  waterPoints: number;
 }
 
 export interface PanchayatMember {
@@ -29,12 +99,13 @@ export interface PanchayatMember {
   nameHindi: string;
   designation: string;
   designationHindi: string;
+  category: 'Elected' | 'Administrative' | 'Field Staff';
   role: UserRole;
   ward?: number;
   contact: string;
   email?: string;
   photo: string;
-  attendanceRate: number; // percentage e.g. 94
+  attendanceRate: number;
   status: 'active' | 'on_leave' | 'inactive';
   responsibilities: string[];
   assignedProjectsCount: number;
@@ -43,121 +114,103 @@ export interface PanchayatMember {
   address?: string;
 }
 
-export type ProjectCategory =
-  | 'Road Construction'
-  | 'Drainage'
-  | 'Water Supply'
-  | 'Street Lights'
-  | 'Public Buildings'
-  | 'School Development'
-  | 'Health Infrastructure'
-  | 'Sanitation'
-  | 'Other Development Works';
+export type AnnouncementCategory =
+  | 'General announcements'
+  | 'Emergency notices'
+  | 'Gram Sabha'
+  | 'Government schemes'
+  | 'Agriculture updates'
+  | 'Health camps'
+  | 'Education updates'
+  | 'Water supply'
+  | 'Electricity'
+  | 'Village events';
 
-export type ProjectStatus =
-  | 'pending_approval'
-  | 'work_order'
-  | 'in_progress'
-  | 'inspection'
-  | 'completed'
-  | 'delayed';
+export type TargetAudienceType =
+  | 'All villagers'
+  | 'Selected wards'
+  | 'Farmers'
+  | 'Students'
+  | 'Professionals'
+  | 'Business owners'
+  | 'Women and SHG members';
 
-export interface ProjectTimelineItem {
-  id: string;
-  stage: string;
-  date: string;
-  completed: boolean;
-  remarks?: string;
-  officer?: string;
-}
+export type NotificationChannelType =
+  | 'In-app'
+  | 'WhatsApp'
+  | 'SMS'
+  | 'Push notification'
+  | 'Kotwar-assisted delivery';
 
-export interface ProjectInspection {
-  id: string;
-  date: string;
-  inspectorName: string;
-  designation: string;
-  qualityRating: number; // 1-5
-  notes: string;
-  actionRequired?: string;
-  status: 'Passed' | 'Action Needed' | 'Critical Issue';
-}
-
-export interface Project {
-  id: string;
-  code: string;
-  title: string;
-  titleHindi: string;
-  category: ProjectCategory;
-  ward: number;
-  location: string;
-  budget: number; // in INR
-  spent: number; // in INR
-  progress: number; // 0-100
-  startDate: string;
-  expectedCompletion: string;
-  actualCompletion?: string;
-  status: ProjectStatus;
-  description: string;
-  contractor: string;
-  supervisor: string;
-  workersEngaged: number;
-  beneficiariesCount: number;
-  beforePhoto: string;
-  afterPhoto: string;
-  recentPhotos: string[];
-  timeline: ProjectTimelineItem[];
-  inspections: ProjectInspection[];
-  workRemainingDescription?: string;
-  approvalOrderNo: string;
-}
+export type AnnouncementWorkflowStatus =
+  | 'Draft'
+  | 'Review'
+  | 'Approved'
+  | 'Published'
+  | 'Delivered'
+  | 'Acknowledged';
 
 export interface Notice {
   id: string;
   title: string;
   titleHindi: string;
-  category: 'Notice Board' | 'Official Circulars' | 'Announcements' | 'Gram Sabha Notice' | 'Tender';
+  category: AnnouncementCategory;
   description: string;
   publishDate: string;
   validUntil: string;
   priority: 'low' | 'medium' | 'high' | 'urgent';
-  targetAudience: 'All' | 'Ward Members' | 'Staff' | 'Citizens';
+  targetAudience: TargetAudienceType;
+  selectedWards: number[];
+  channels: NotificationChannelType[];
+  workflowStatus: AnnouncementWorkflowStatus;
   attachmentName?: string;
   attachmentSize?: string;
   isRead?: boolean;
   author: string;
   authorRole: string;
+  deliveryStats: {
+    targetedHouseholds: number;
+    deliveredCount: number;
+    acknowledgedCount: number;
+    kotwarAssigned?: string;
+  };
 }
 
 export type ComplaintCategory =
-  | 'Water'
   | 'Road'
-  | 'Street Light'
+  | 'Water supply'
   | 'Drainage'
-  | 'Sanitation'
+  | 'Streetlight'
+  | 'Cleanliness'
+  | 'Waste management'
   | 'Electricity'
-  | 'Public Building'
+  | 'Ration'
+  | 'Public infrastructure'
   | 'Other';
 
 export type ComplaintPriority = 'Low' | 'Medium' | 'High' | 'Urgent';
 
 export type ComplaintStatus =
-  | 'New'
+  | 'Submitted'
+  | 'Acknowledged'
   | 'Assigned'
+  | 'Inspected'
   | 'In Progress'
+  | 'Action Taken'
   | 'Resolved'
-  | 'Escalated'
-  | 'Closed';
+  | 'Closed'
+  | 'Reopened';
 
 export interface ComplaintTimeline {
   id: string;
-  status: ComplaintStatus;
+  status: ComplaintStatus | string;
   timestamp: string;
   note: string;
   updatedBy: string;
 }
 
 export interface Complaint {
-  id: string; // GP-2026-00124
+  id: string; // e.g., GPJ-2026-00101
   citizenName: string;
   citizenMobile: string;
   ward: number;
@@ -173,9 +226,12 @@ export interface Complaint {
   expectedResolutionDate: string;
   assignedOfficerName: string;
   assignedOfficerDesignation: string;
+  escalatedTo?: string;
+  departmentReferral?: string;
+  remarks?: string;
   timeline: ComplaintTimeline[];
   citizenFeedback?: {
-    rating: number; // 1-5
+    rating: number;
     comment: string;
     submittedAt: string;
   };
@@ -201,6 +257,7 @@ export interface GramSabhaMeeting {
     description: string;
     proposedBy: string;
   }[];
+  discussionPoints: string[];
   resolutions: {
     id: string;
     resolutionNumber: string;
@@ -219,7 +276,9 @@ export interface GramSabhaMeeting {
     status: 'Open' | 'In Progress' | 'Completed';
   }[];
   minutesSummary?: string;
+  documentName?: string;
   attendeesList?: {
+    id: string;
     name: string;
     ward: number;
     role: string;
@@ -233,15 +292,17 @@ export interface Scheme {
   name: string;
   nameHindi: string;
   category:
-  | 'Agriculture'
-  | 'Housing'
-  | 'Education'
-  | 'Employment'
-  | 'Women & Child'
-  | 'Health'
-  | 'Social Security'
-  | 'Rural Development';
+    | 'Housing'
+    | 'Agriculture'
+    | 'Health'
+    | 'Pension'
+    | 'Employment'
+    | 'Scholarship'
+    | 'Women Welfare'
+    | 'Education'
+    | 'Rural Development';
   department: string;
+  description: string;
   benefits: string;
   eligibilityCriteria: string[];
   requiredDocuments: string[];
@@ -252,32 +313,293 @@ export interface Scheme {
   sanctionedAmount: string;
   deadlineDate?: string;
   isNew?: boolean;
+  isDemoContent: boolean;
 }
 
-export type WorkerCategory =
-  | 'Construction Workers'
-  | 'Sanitation Workers'
-  | 'Water Supply Workers'
-  | 'Street Light Workers'
-  | 'MGNREGA Workers'
-  | 'Other Panchayat Workers';
+export type ProjectCategory =
+  | 'Road construction'
+  | 'Water supply'
+  | 'Drainage'
+  | 'Streetlight installation'
+  | 'School development'
+  | 'Anganwadi development'
+  | 'Community buildings'
+  | 'Sanitation'
+  | 'Public infrastructure';
 
-export interface Worker {
+export type ProjectStatus =
+  | 'Pending Approval'
+  | 'Work Order Issued'
+  | 'In Progress'
+  | 'Inspection'
+  | 'Completed'
+  | 'Delayed';
+
+export interface ProjectTimelineItem {
+  id: string;
+  stage: string;
+  date: string;
+  completed: boolean;
+  remarks?: string;
+  officer?: string;
+}
+
+export interface Project {
+  id: string;
+  workId: string;
+  title: string;
+  titleHindi: string;
+  category: ProjectCategory;
+  ward: number;
+  location: string;
+  scheme: string;
+  implementingAgency: string;
+  financialYear: string;
+  estimatedCost: number;
+  sanctionedAmount: number;
+  releasedAmount: number;
+  spentAmount: number;
+  progress: number;
+  startDate: string;
+  completionDate: string;
+  status: ProjectStatus;
+  description: string;
+  supervisor: string;
+  workersEngaged: number;
+  beneficiariesCount: number;
+  beforePhoto: string;
+  afterPhoto: string;
+  timeline: ProjectTimelineItem[];
+  supportingDocuments: string[];
+  approvalOrderNo: string;
+}
+
+export interface FieldWorker {
   id: string;
   workerCode: string;
   name: string;
-  category: WorkerCategory;
+  role: 'Mate' | 'Sanitation Worker' | 'Water Operator' | 'Streetlight Technician' | 'MGNREGA Labour';
   ward: number;
   phone: string;
-  dailyWage: number;
+  assignedSiteId: string;
+  assignedSiteName: string;
   todayAttendance: 'Present' | 'Absent' | 'Leave';
-  attendanceRate: number; // percentage
-  assignedTask: string;
-  taskLocation: string;
-  taskDeadline: string;
-  taskPriority: 'High' | 'Medium' | 'Low';
-  taskStatus: 'Not Started' | 'In Progress' | 'Supervisor Review' | 'Completed';
-  supervisorName: string;
+  attendanceRate: number;
+}
+
+export interface FieldReport {
+  id: string;
+  workId: string;
+  workTitle: string;
+  ward: number;
+  mateName: string;
+  date: string;
+  workersPresentCount: number;
+  progressReported: number;
+  activitySummary: string;
+  inspectionNotes: string;
+  photoPreviewUrl: string;
+  verificationStatus: 'Pending Verification' | 'Verified' | 'Needs Clarification';
+  verifiedBy?: string;
+}
+
+export interface PanchayatDocument {
+  id: string;
+  documentName: string;
+  category:
+    | 'Official notices'
+    | 'Gram Sabha records'
+    | 'Meeting minutes'
+    | 'Development documents'
+    | 'Financial reports'
+    | 'Sanction documents'
+    | 'Inspection reports'
+    | 'Completion reports';
+  uploadedBy: string;
+  uploadedRole: string;
+  date: string;
+  fileSize: string;
+  fileType: 'PDF' | 'DOCX' | 'XLSX' | 'IMAGE';
+  version: string;
+  verificationStatus: 'Verified' | 'Pending Review';
+  visibility: 'Public' | 'Private';
+  description?: string;
+}
+
+export type DirectoryCategory =
+  | 'Schools'
+  | 'Colleges'
+  | 'Hospitals'
+  | 'Health centers'
+  | 'Anganwadi centers'
+  | 'Police stations'
+  | 'Panchayat offices'
+  | 'Banks'
+  | 'CSC centers'
+  | 'MP Online centers'
+  | 'Agriculture stores'
+  | 'Emergency services';
+
+export interface VillageDirectoryEntry {
+  id: string;
+  name: string;
+  category: DirectoryCategory;
+  ward: number;
+  address: string;
+  contact: string;
+  openingHours: string;
+  description: string;
+  inchargeName?: string;
+}
+
+export type ProfessionalCategory =
+  | 'Software Engineers'
+  | 'Doctors'
+  | 'Teachers'
+  | 'Civil Engineers'
+  | 'Lawyers'
+  | 'Government Employees'
+  | 'Entrepreneurs'
+  | 'Defence Professionals'
+  | 'Chartered Accountants'
+  | 'Electricians'
+  | 'Other Professionals';
+
+export interface ProfessionalProfile {
+  id: string;
+  fullName: string;
+  photo: string;
+  profession: ProfessionalCategory;
+  title: string;
+  organization: string;
+  education: string;
+  currentCity: string;
+  nativeWard: number;
+  experienceYears: number;
+  skills: string[];
+  mentorshipAvailable: boolean;
+  bio: string;
+  sampleEmail: string;
+}
+
+export interface MentorshipRequest {
+  id: string;
+  studentName: string;
+  studentWard: number;
+  studentEducation: string;
+  mentorId: string;
+  mentorName: string;
+  mentorProfession: string;
+  requestType: 'Career Guidance' | 'Contact Request';
+  topic: string;
+  message: string;
+  status: 'Pending' | 'Accepted' | 'Rejected';
+  createdAt: string;
+  mentorReply?: string;
+}
+
+export type BusinessCategory =
+  | 'Kirana stores'
+  | 'Agriculture stores'
+  | 'Medical stores'
+  | 'Dairy businesses'
+  | 'CSC centers'
+  | 'MP Online centers'
+  | 'Local vendors'
+  | 'Repair services'
+  | 'Electricians'
+  | 'Plumbers';
+
+export interface BusinessProduct {
+  id: string;
+  name: string;
+  unitPriceLabel: string;
+  category: string;
+  inStock: boolean;
+  stockNote: string;
+}
+
+export interface BusinessOffer {
+  id: string;
+  title: string;
+  description: string;
+  validUntil: string;
+  createdAt: string;
+}
+
+export interface LocalBusiness {
+  id: string;
+  businessName: string;
+  ownerName: string;
+  category: BusinessCategory;
+  ward: number;
+  location: string;
+  openingHours: string;
+  image: string;
+  phone: string;
+  availabilityStatus: 'Open Now' | 'Closed' | 'By Appointment';
+  description: string;
+  products: BusinessProduct[];
+  offers: BusinessOffer[];
+}
+
+export interface BusinessAnnouncement {
+  id: string;
+  businessId: string;
+  businessName: string;
+  title: string;
+  message: string;
+  targetGroup: string;
+  notifiedCount: number;
+  createdAt: string;
+}
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  category: 'Development Works' | 'Gram Sabha' | 'Village Heritage' | 'Community Events' | 'Agriculture';
+  imageUrl: string;
+  date: string;
+  ward?: number;
+  caption: string;
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  category:
+    | 'Government notices'
+    | 'Complaint updates'
+    | 'Meeting reminders'
+    | 'Scheme updates'
+    | 'Business updates'
+    | 'Mentorship requests';
+  timestamp: string;
+  isRead: boolean;
+  link?: string;
+  smsPreview?: string;
+  whatsappPreview?: string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  action: string;
+  module: string;
+  details: string;
+  userName: string;
+  userRole: string;
+  timestamp: string;
+}
+
+export interface RolePermissionEntry {
+  role: UserRole;
+  label: string;
+  modules: string[];
+  canApprove: boolean;
+  canEditRecords: boolean;
+  canManageUsers: boolean;
+  scopeDescription: string;
 }
 
 export interface VillageProfile {
@@ -326,55 +648,3 @@ export interface VillageProfile {
     openComplaints: number;
   }[];
 }
-
-export interface PanchayatDocument {
-  id: string;
-  documentName: string;
-  category:
-  | 'Government Orders'
-  | 'Meeting Minutes'
-  | 'Project Documents'
-  | 'Bills & Vouchers'
-  | 'Approvals'
-  | 'Notices'
-  | 'Reports'
-  | 'Certificates';
-  uploadedBy: string;
-  uploadedRole: string;
-  date: string;
-  fileSize: string;
-  fileType: 'PDF' | 'DOCX' | 'XLSX' | 'IMAGE';
-  version: string;
-  status: 'Approved' | 'Pending Review' | 'Archived';
-  description?: string;
-  downloadUrl?: string;
-}
-
-export interface AIInsight {
-  id: string;
-  type: 'risk' | 'complaint_trend' | 'ward_insight' | 'budget_insight' | 'operational';
-  title: string;
-  titleHindi: string;
-  severity: 'critical' | 'warning' | 'info' | 'positive';
-  summary: string;
-  detail: string;
-  affectedEntity: string;
-  recommendedAction: string;
-  dateGenerated: string;
-  metrics?: {
-    planned?: number;
-    actual?: number;
-    delta?: string;
-  };
-}
-
-export interface AppNotification {
-  id: string;
-  title: string;
-  message: string;
-  timestamp: string;
-  type: 'project' | 'meeting' | 'complaint' | 'scheme' | 'worker' | 'system';
-  isRead: boolean;
-  link?: string;
-}
-

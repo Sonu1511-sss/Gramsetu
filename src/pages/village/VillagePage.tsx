@@ -1,305 +1,137 @@
-import { useState, useEffect } from 'react';
-import {
-  MapPin,
-  Users,
-  Home,
-  Building,
-  School,
-  HeartPulse,
-  Droplets,
-  Lightbulb,
-  Trees,
-  CheckCircle2,
-  FolderGit2,
-  AlertCircle,
-  Landmark,
-  Compass
-} from 'lucide-react';
+import { useState } from 'react';
+import { Building, School, HeartPulse, Droplets, Lightbulb } from 'lucide-react';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
-import { panchayatService } from '../../services/panchayatService';
-import { VillageProfile } from '../../types';
-import { useLanguage } from '../../hooks/useLanguage';
+import { useDemoData } from '../../context/DemoDataContext';
 import { formatNumberIN } from '../../utils/formatters';
 import { PageHeader } from '../../components/common/PageHeader';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/common/Card';
-import { StatusBadge } from '../../components/common/StatusBadge';
 
 export function VillagePage() {
-  const [profile, setProfile] = useState<VillageProfile | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [selectedWard, setSelectedWard] = useState<number | null>(4); // default Ward 04
+  const { villageConfig, wards, complaints, projects } = useDemoData();
+  const [selectedWard, setSelectedWard] = useState<number>(wards[0]?.wardNumber || 1);
 
-  const { lang } = useLanguage();
-
-  useEffect(() => {
-    async function load() {
-      const data = await panchayatService.getVillageProfile();
-      setProfile(data);
-      setLoading(false);
-    }
-    load();
-  }, []);
-
-  if (!profile) return null;
+  const totalPopulation = wards.reduce((s, w) => s + w.population, 0);
+  const totalHouseholds = wards.reduce((s, w) => s + w.households, 0);
+  const totalStreetLights = wards.reduce((s, w) => s + w.streetLights, 0);
 
   const demographicData = [
-    { name: 'Male Adults', value: profile.malePopulation, color: '#1769AA' },
-    { name: 'Female Adults', value: profile.femalePopulation, color: '#16865B' },
-    { name: 'Children (< 14)', value: profile.childrenPopulation, color: '#F59E0B' },
-    { name: 'Senior Citizens (60+)', value: profile.seniorCitizens, color: '#8B5CF6' }
+    { name: 'Male Adults', value: Math.round(totalPopulation * 0.38), color: '#14532D' },
+    { name: 'Female Adults', value: Math.round(totalPopulation * 0.37), color: '#166534' },
+    { name: 'Youth & Children', value: Math.round(totalPopulation * 0.15), color: '#F59E0B' },
+    { name: 'Senior Citizens', value: Math.round(totalPopulation * 0.10), color: '#0284C7' }
   ];
 
   const landUseData = [
-    { name: 'Agricultural', acres: profile.landUse.agriculturalLandAcres, color: '#16865B' },
-    { name: 'Forest Cover', acres: profile.landUse.forestCoverAcres, color: '#0F766E' },
-    { name: 'Residential', acres: profile.landUse.residentialAcres, color: '#F59E0B' },
-    { name: 'Water Bodies', acres: profile.landUse.waterBodiesAcres, color: '#0284C7' }
+    { name: 'Agricultural', acres: 1180 },
+    { name: 'Forest Cover', acres: 245 },
+    { name: 'Residential', acres: 165 },
+    { name: 'Water Bodies', acres: 42 }
   ];
 
-  const activeWard = profile.wardDetails.find((w) => w.wardNumber === selectedWard);
+  const activeWard = wards.find((w) => w.wardNumber === selectedWard) || wards[0];
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <PageHeader
-        title={lang === 'hi' ? 'ग्राम प्रोफाइल एवं वार्ड विवरण' : 'Village Profile & Infrastructure'}
-        description="Comprehensive demographic statistics, civic infrastructure census, land use and ward-level details for Rampur Gram Panchayat"
-        statusBadge={
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-[#1769AA]">
-            Waraseoni Block • Balaghat District
-          </span>
-        }
+        title={`Village Profile — ${villageConfig.websiteName}`}
+        description={`Demographics, civic facilities, land use & 10-ward breakdown for ${villageConfig.block}, ${villageConfig.district} (${villageConfig.state})`}
+        badge={<span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#DCFCE7] text-[#14532D]">Sample Census Data</span>}
       />
 
-      {/* Main Village At-a-Glance Banner */}
-      <div className="bg-[#0F2747] text-white p-6 rounded-xl border border-blue-900/40 shadow-sm">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5 text-xs">
-          <div>
-            <div className="text-gray-400 font-medium text-[11px] uppercase tracking-wider">Gram Panchayat</div>
-            <div className="text-base font-bold text-white mt-1">{profile.gramPanchayat}</div>
-            <div className="text-[11px] text-blue-200 mt-0.5">Tehsil: {profile.block}</div>
-          </div>
-          <div>
-            <div className="text-gray-400 font-medium text-[11px] uppercase tracking-wider">District & State</div>
-            <div className="text-base font-bold text-white mt-1">{profile.district}</div>
-            <div className="text-[11px] text-blue-200 mt-0.5">{profile.state} (PIN {profile.pincode})</div>
-          </div>
-          <div>
-            <div className="text-gray-400 font-medium text-[11px] uppercase tracking-wider">Total Population</div>
-            <div className="text-2xl font-bold text-amber-300 mt-1">{formatNumberIN(profile.totalPopulation)}</div>
-            <div className="text-[11px] text-blue-200 mt-0.5">Across 12 Wards</div>
-          </div>
-          <div>
-            <div className="text-gray-400 font-medium text-[11px] uppercase tracking-wider">Total Households</div>
-            <div className="text-2xl font-bold text-emerald-300 mt-1">{formatNumberIN(profile.totalHouseholds)}</div>
-            <div className="text-[11px] text-blue-200 mt-0.5">412 BPL / Priority</div>
-          </div>
-          <div>
-            <div className="text-gray-400 font-medium text-[11px] uppercase tracking-wider">Literacy Rate</div>
-            <div className="text-2xl font-bold text-cyan-300 mt-1">{profile.literacyRate}%</div>
-            <div className="text-[11px] text-blue-200 mt-0.5">4 Schools & 6 Anganwadis</div>
-          </div>
-          <div>
-            <div className="text-gray-400 font-medium text-[11px] uppercase tracking-wider">Elected Sarpanch</div>
-            <div className="text-sm font-bold text-white mt-1">{profile.sarpanchName}</div>
-            <div className="text-[11px] text-blue-200 mt-0.5">Secretary: {profile.secretaryName}</div>
-          </div>
+      <div className="bg-[#14532D] text-white p-6 rounded-xl grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 text-xs">
+        <div>
+          <div className="text-emerald-200 uppercase text-[10px] font-bold">Gram Panchayat</div>
+          <div className="text-base font-bold mt-1">{villageConfig.gramPanchayatName}</div>
+          <div className="text-[11px] text-emerald-100 mt-0.5">Sarpanch: {villageConfig.sarpanchProfile.fullName}</div>
+        </div>
+        <div>
+          <div className="text-emerald-200 uppercase text-[10px] font-bold">District & State</div>
+          <div className="text-base font-bold mt-1">{villageConfig.district}, {villageConfig.state}</div>
+        </div>
+        <div>
+          <div className="text-emerald-200 uppercase text-[10px] font-bold">Population</div>
+          <div className="text-2xl font-black text-[#F59E0B] mt-1">{formatNumberIN(totalPopulation)}</div>
+        </div>
+        <div>
+          <div className="text-emerald-200 uppercase text-[10px] font-bold">Households</div>
+          <div className="text-2xl font-black text-emerald-300 mt-1">{formatNumberIN(totalHouseholds)}</div>
+        </div>
+        <div>
+          <div className="text-emerald-200 uppercase text-[10px] font-bold">Total Wards</div>
+          <div className="text-2xl font-black text-white mt-1">{wards.length}</div>
+        </div>
+        <div>
+          <div className="text-emerald-200 uppercase text-[10px] font-bold">PIN Code</div>
+          <div className="text-xl font-bold mt-1">{villageConfig.pincode}</div>
         </div>
       </div>
 
-      {/* Facilities Grid: 5 Public Assets */}
-      <div>
-        <h2 className="text-sm font-bold text-[#17212B] mb-3 flex items-center gap-2">
-          <Building className="w-4 h-4 text-[#1769AA]" />
-          <span>Civic & Public Infrastructure Assets</span>
-        </h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2.5 rounded-lg bg-blue-50 text-[#1769AA]">
-                <School className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xl font-bold text-[#17212B]">{profile.facilities.schools}</div>
-                <div className="text-xs text-[#667085]">Govt. Schools</div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2.5 rounded-lg bg-pink-50 text-pink-700">
-                <HeartPulse className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xl font-bold text-[#17212B]">{profile.facilities.anganwadiCentres}</div>
-                <div className="text-xs text-[#667085]">Anganwadi Centres</div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2.5 rounded-lg bg-emerald-50 text-[#16865B]">
-                <HeartPulse className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xl font-bold text-[#17212B]">{profile.facilities.subHealthCentre}</div>
-                <div className="text-xs text-[#667085]">Arogya Mandir (PHC)</div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2.5 rounded-lg bg-cyan-50 text-cyan-700">
-                <Droplets className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xl font-bold text-[#17212B]">{profile.facilities.waterTanks} Tanks</div>
-                <div className="text-xs text-[#667085]">{profile.facilities.tubeWells} Tube Wells</div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardContent className="p-4 flex items-center gap-3">
-              <div className="p-2.5 rounded-lg bg-amber-50 text-amber-700">
-                <Lightbulb className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-xl font-bold text-[#17212B]">{profile.facilities.streetLights}</div>
-                <div className="text-xs text-[#667085]">LED Street Lights</div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+      {/* Infrastructure Cards */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 text-xs">
+        <Card><CardContent className="p-4 flex items-center gap-3"><School className="w-6 h-6 text-[#14532D]" /><div><div className="text-lg font-bold">4</div><div className="text-[#64748B]">Schools</div></div></CardContent></Card>
+        <Card><CardContent className="p-4 flex items-center gap-3"><Building className="w-6 h-6 text-[#166534]" /><div><div className="text-lg font-bold">5</div><div className="text-[#64748B]">Anganwadis</div></div></CardContent></Card>
+        <Card><CardContent className="p-4 flex items-center gap-3"><HeartPulse className="w-6 h-6 text-rose-600" /><div><div className="text-lg font-bold">1</div><div className="text-[#64748B]">Arogya Mandir</div></div></CardContent></Card>
+        <Card><CardContent className="p-4 flex items-center gap-3"><Droplets className="w-6 h-6 text-sky-600" /><div><div className="text-lg font-bold">4 Tanks</div><div className="text-[#64748B]">Water Supply</div></div></CardContent></Card>
+        <Card><CardContent className="p-4 flex items-center gap-3"><Lightbulb className="w-6 h-6 text-[#F59E0B]" /><div><div className="text-lg font-bold">{totalStreetLights}</div><div className="text-[#64748B]">LED Lights</div></div></CardContent></Card>
       </div>
 
-      {/* Demographics & Land Use Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Demographics Pie */}
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle>Demographic Distribution</CardTitle>
-            <p className="text-xs text-[#667085]">Total Population: 8,420 citizens (Census 2026 update)</p>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={demographicData}
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={80}
-                    dataKey="value"
-                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                  >
-                    {demographicData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
+          <CardHeader><CardTitle>Demographic Breakdown (Sample)</CardTitle></CardHeader>
+          <CardContent className="h-60">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={demographicData} cx="50%" cy="50%" outerRadius={78} dataKey="value" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
+                  {demographicData.map((d, i) => <Cell key={i} fill={d.color} />)}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
           </CardContent>
         </Card>
-
-        {/* Land Use Bar */}
         <Card>
-          <CardHeader className="pb-2">
-            <CardTitle>Geographical Land Use (Acres)</CardTitle>
-            <p className="text-xs text-[#667085]">Total Revenue Area: 1,775 Acres</p>
-          </CardHeader>
-          <CardContent>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={landUseData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E7EC" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#667085' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#667085' }} />
-                  <Tooltip />
-                  <Bar dataKey="acres" name="Acres" fill="#16865B" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+          <CardHeader><CardTitle>Geographical Land Use (Acres)</CardTitle></CardHeader>
+          <CardContent className="h-60">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={landUseData}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar dataKey="acres" fill="#14532D" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           </CardContent>
         </Card>
       </div>
 
-      {/* Ward-wise Interactive Grid & Map Inspector */}
-      <Card>
-        <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3">
-          <div>
-            <CardTitle>Ward-wise Demographic & Works Grid (12 Wards)</CardTitle>
-            <p className="text-xs text-[#667085] mt-0.5">
-              Select any Ward to inspect elected Panch, demographic density and active public works
-            </p>
-          </div>
-          <span className="text-xs font-semibold text-[#1769AA] bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
-            Selected: Ward 0{selectedWard}
-          </span>
-        </CardHeader>
-
-        <CardContent className="space-y-5">
-          {/* 12 Ward Buttons Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 text-xs">
-            {profile.wardDetails.map((w) => (
-              <button
-                key={w.wardNumber}
-                onClick={() => setSelectedWard(w.wardNumber)}
-                className={`p-3.5 rounded-xl border text-left transition-all ${
-                  selectedWard === w.wardNumber
-                    ? 'border-[#1769AA] bg-blue-50/70 ring-2 ring-blue-100 shadow-xs'
-                    : 'border-[#E4E7EC] hover:border-gray-300 bg-white'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#17212B]">
-                    Ward {w.wardNumber.toString().padStart(2, '0')}
-                  </span>
-                  {w.openComplaints > 0 && (
-                    <span className="w-2 h-2 rounded-full bg-[#DC3545]" title="Open complaints active" />
-                  )}
-                </div>
-                <div className="text-xs text-[#667085] truncate mt-1">{w.wardName.split('-')[1]}</div>
-                <div className="text-[11px] text-[#667085] mt-1 font-medium">{w.population} Citizens</div>
-              </button>
-            ))}
-          </div>
-
-          {/* Ward Inspector Detail Card */}
-          {activeWard && (
-            <div className="p-5 bg-[#F5F7FA] rounded-xl border border-[#E4E7EC] text-xs grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 animate-fade-in">
-              <div>
-                <div className="text-[11px] text-[#667085] uppercase font-bold tracking-wider">Ward Area</div>
-                <div className="font-bold text-[#17212B] text-sm mt-0.5">{activeWard.wardName}</div>
-                <div className="text-[#667085] mt-1">Elected Panch: <strong className="text-[#17212B]">{activeWard.panchName}</strong></div>
-              </div>
-
-              <div>
-                <div className="text-[11px] text-[#667085] uppercase font-bold tracking-wider">Households & Residents</div>
-                <div className="font-bold text-[#17212B] text-sm mt-0.5">{activeWard.households} Households</div>
-                <div className="text-[#667085] mt-1">{activeWard.population} Total Citizens</div>
-              </div>
-
-              <div>
-                <div className="text-[11px] text-[#667085] uppercase font-bold tracking-wider">Active Projects</div>
-                <div className="font-bold text-[#16865B] text-sm mt-0.5">{activeWard.activeProjects} Works Ongoing</div>
-                <div className="text-[#667085] mt-1">Funded under 15th FC / JJM</div>
-              </div>
-
-              <div>
-                <div className="text-[11px] text-[#667085] uppercase font-bold tracking-wider">Citizen Grievances</div>
-                <div className="font-bold text-[#DC3545] text-sm mt-0.5">{activeWard.openComplaints} Open Issues</div>
-                <div className="text-[#667085] mt-1">Under resolution tracking</div>
-              </div>
+      {activeWard && (
+        <Card>
+          <CardHeader><CardTitle>Interactive 10-Ward Selector</CardTitle></CardHeader>
+          <CardContent className="space-y-4 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              {wards.map((w) => (
+                <button
+                  key={w.id}
+                  onClick={() => setSelectedWard(w.wardNumber)}
+                  className={`p-3 rounded-xl border text-left transition-all ${
+                    selectedWard === w.wardNumber ? 'border-[#14532D] bg-[#DCFCE7]/50' : 'border-[#E2E8F0] bg-white'
+                  }`}
+                >
+                  <div className="font-bold text-[#0F172A]">Ward {String(w.wardNumber).padStart(2, '0')}</div>
+                  <div className="text-[11px] text-[#64748B] truncate">{w.wardName.split('-')[1]}</div>
+                </button>
+              ))}
             </div>
-          )}
-        </CardContent>
-      </Card>
+            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div><span className="text-[#64748B]">Ward & Panch:</span><strong className="block text-[#0F172A]">{activeWard.wardName} ({activeWard.panchName})</strong></div>
+              <div><span className="text-[#64748B]">Population / HH:</span><strong className="block">{activeWard.population} / {activeWard.households}</strong></div>
+              <div><span className="text-[#64748B]">Development Works:</span><strong className="block text-[#14532D]">{projects.filter((p) => p.ward === activeWard.wardNumber).length} Works</strong></div>
+              <div><span className="text-[#64748B]">Complaints Logged:</span><strong className="block text-red-600">{complaints.filter((c) => c.ward === activeWard.wardNumber).length} Tickets</strong></div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
