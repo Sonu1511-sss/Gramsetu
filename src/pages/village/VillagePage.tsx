@@ -5,6 +5,7 @@ import { useDemoData } from '../../context/DemoDataContext';
 import { formatNumberIN } from '../../utils/formatters';
 import { PageHeader } from '../../components/common/PageHeader';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/common/Card';
+import { mockVillageProfile } from '../../mock-data/panchayat';
 
 export function VillagePage() {
   const { villageConfig, wards, complaints, projects } = useDemoData();
@@ -22,10 +23,10 @@ export function VillagePage() {
   ];
 
   const landUseData = [
-    { name: 'Agricultural', acres: 1180 },
-    { name: 'Forest Cover', acres: 245 },
-    { name: 'Residential', acres: 165 },
-    { name: 'Water Bodies', acres: 42 }
+    { name: 'Agricultural', acres: mockVillageProfile.landUse.agriculturalLandAcres },
+    { name: 'Forest Cover', acres: mockVillageProfile.landUse.forestCoverAcres },
+    { name: 'Residential', acres: mockVillageProfile.landUse.residentialAcres },
+    { name: 'Water Bodies', acres: mockVillageProfile.landUse.waterBodiesAcres }
   ];
 
   const activeWard = wards.find((w) => w.wardNumber === selectedWard) || wards[0];
@@ -68,10 +69,10 @@ export function VillagePage() {
 
       {/* Infrastructure Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 text-xs">
-        <Card><CardContent className="p-4 flex items-center gap-3"><School className="w-6 h-6 text-[#14532D]" /><div><div className="text-lg font-bold">4</div><div className="text-[#64748B]">Schools</div></div></CardContent></Card>
-        <Card><CardContent className="p-4 flex items-center gap-3"><Building className="w-6 h-6 text-[#166534]" /><div><div className="text-lg font-bold">5</div><div className="text-[#64748B]">Anganwadis</div></div></CardContent></Card>
-        <Card><CardContent className="p-4 flex items-center gap-3"><HeartPulse className="w-6 h-6 text-rose-600" /><div><div className="text-lg font-bold">1</div><div className="text-[#64748B]">Arogya Mandir</div></div></CardContent></Card>
-        <Card><CardContent className="p-4 flex items-center gap-3"><Droplets className="w-6 h-6 text-sky-600" /><div><div className="text-lg font-bold">4 Tanks</div><div className="text-[#64748B]">Water Supply</div></div></CardContent></Card>
+        <Card><CardContent className="p-4 flex items-center gap-3"><School className="w-6 h-6 text-[#14532D]" /><div><div className="text-lg font-bold">{mockVillageProfile.facilities.schools}</div><div className="text-[#64748B]">Schools</div></div></CardContent></Card>
+        <Card><CardContent className="p-4 flex items-center gap-3"><Building className="w-6 h-6 text-[#166534]" /><div><div className="text-lg font-bold">{mockVillageProfile.facilities.anganwadiCentres}</div><div className="text-[#64748B]">Anganwadis</div></div></CardContent></Card>
+        <Card><CardContent className="p-4 flex items-center gap-3"><HeartPulse className="w-6 h-6 text-rose-600" /><div><div className="text-lg font-bold">{mockVillageProfile.facilities.subHealthCentre}</div><div className="text-[#64748B]">Arogya Mandir</div></div></CardContent></Card>
+        <Card><CardContent className="p-4 flex items-center gap-3"><Droplets className="w-6 h-6 text-sky-600" /><div><div className="text-lg font-bold">{mockVillageProfile.facilities.waterTanks} Tanks</div><div className="text-[#64748B]">Water Supply</div></div></CardContent></Card>
         <Card><CardContent className="p-4 flex items-center gap-3"><Lightbulb className="w-6 h-6 text-[#F59E0B]" /><div><div className="text-lg font-bold">{totalStreetLights}</div><div className="text-[#64748B]">LED Lights</div></div></CardContent></Card>
       </div>
 

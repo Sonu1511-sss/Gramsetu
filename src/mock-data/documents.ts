@@ -28,7 +28,7 @@ export const mockDocuments: PanchayatDocument[] = [
     version: 'v1.1 (Audited)',
     verificationStatus: 'Verified',
     visibility: 'Public',
-    description: 'Complete attendance register showing 168 participants and unanimous resolution records.'
+    description: 'Complete attendance register showing 84 participants and unanimous resolution records.'
   },
   {
     id: 'doc-3',
@@ -56,7 +56,7 @@ export const mockDocuments: PanchayatDocument[] = [
     version: 'v2.0 (Approved)',
     verificationStatus: 'Verified',
     visibility: 'Public',
-    description: 'Technical drawing, M-20 concrete specification, and sample cost estimate of ₹9.00 Lakh (Demo).'
+    description: 'Technical drawing, M-20 concrete specification, and sample cost estimate of ₹3.60 Lakh (Demo).'
   },
   {
     id: 'doc-5',
@@ -84,7 +84,7 @@ export const mockDocuments: PanchayatDocument[] = [
     version: 'v1.0 (Sample)',
     verificationStatus: 'Verified',
     visibility: 'Public',
-    description: 'Sample block-level administrative sanction of ₹12.50 Lakh for drinking water pipeline expansion.'
+    description: 'Sample block-level administrative sanction of ₹4.50 Lakh for drinking water pipeline expansion.'
   },
   {
     id: 'doc-7',
@@ -102,7 +102,7 @@ export const mockDocuments: PanchayatDocument[] = [
   },
   {
     id: 'doc-8',
-    documentName: 'Completion Certificate — Solar Streetlight Installation (40 Poles)',
+    documentName: 'Completion Certificate — Solar Streetlight Installation (25 Poles)',
     category: 'Completion reports',
     uploadedBy: defaultSarpanchProfile.fullName,
     uploadedRole: 'Sarpanch',
@@ -112,6 +112,6 @@ export const mockDocuments: PanchayatDocument[] = [
     version: 'v1.0 (Final)',
     verificationStatus: 'Verified',
     visibility: 'Public',
-    description: 'Joint completion certificate and asset geo-tag list for 40 solar LED poles installed across Jivnara.'
+    description: 'Joint completion certificate and asset geo-tag list for 25 solar LED poles installed across Jivnara.'
   }
 ];

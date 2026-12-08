@@ -44,7 +44,7 @@ import {
 import { mockNotifications } from '../mock-data/notifications';
 import { initialRolePermissions } from '../mock-data/users';
 
-const STORAGE_PREFIX = 'gpj_demo_v3_';
+const STORAGE_PREFIX = 'gpj_demo_v4_';
 
 function loadState<T>(key: string, fallback: T): T {
   try {

@@ -167,7 +167,7 @@ export function WardsPage() {
 
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 border border-[#E2E8F0]">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 border border-[#E2E8F0] max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-3 border-b border-[#E2E8F0] mb-4">
               <h3 className="text-base font-bold text-[#0F172A]">{editingWard ? 'Edit Ward' : 'Add Ward'}</h3>
               <button onClick={() => setShowModal(false)}><X className="w-5 h-5 text-[#64748B]" /></button>
@@ -177,7 +177,7 @@ export function WardsPage() {
                 <label className="block font-semibold mb-1">Ward Name</label>
                 <input required value={wardName} onChange={(e) => setWardName(e.target.value)} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Assigned Panch</label>
                   <input required value={panchName} onChange={(e) => setPanchName(e.target.value)} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
@@ -187,7 +187,7 @@ export function WardsPage() {
                   <input required value={panchContact} onChange={(e) => setPanchContact(e.target.value)} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Population</label>
                   <input type="number" value={population} onChange={(e) => setPopulation(Number(e.target.value))} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />

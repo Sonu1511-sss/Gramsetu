@@ -1,16 +1,16 @@
 import { Citizen, Household, WardInfo } from '../types';
 
 export const mockWards: WardInfo[] = [
-  { id: 'ward-1', wardNumber: 1, wardName: 'Ward 01 - Patel Mohalla', panchName: 'Ramesh Patle', panchContact: '+91 98XXXXXX01', population: 410, households: 96, activeProjects: 2, openComplaints: 3, streetLights: 14, waterPoints: 4 },
-  { id: 'ward-2', wardNumber: 2, wardName: 'Ward 02 - Shanti Nagar', panchName: 'Anita Navare', panchContact: '+91 98XXXXXX02', population: 435, households: 102, activeProjects: 1, openComplaints: 2, streetLights: 16, waterPoints: 5 },
-  { id: 'ward-3', wardNumber: 3, wardName: 'Ward 03 - Kranti Chowk', panchName: 'Mukesh Patel', panchContact: '+91 98XXXXXX03', population: 390, households: 91, activeProjects: 1, openComplaints: 4, streetLights: 15, waterPoints: 4 },
-  { id: 'ward-4', wardNumber: 4, wardName: 'Ward 04 - Ambedkar Ward', panchName: 'Rekha Patel', panchContact: '+91 93XXXXXX04', population: 465, households: 108, activeProjects: 2, openComplaints: 4, streetLights: 18, waterPoints: 5 },
-  { id: 'ward-5', wardNumber: 5, wardName: 'Ward 05 - Nal-Jal Basti', panchName: 'Ashok Gadeshware', panchContact: '+91 98XXXXXX05', population: 420, households: 98, activeProjects: 2, openComplaints: 3, streetLights: 12, waterPoints: 6 },
-  { id: 'ward-6', wardNumber: 6, wardName: 'Ward 06 - School Para', panchName: 'Meena Lilhare', panchContact: '+91 98XXXXXX06', population: 380, households: 89, activeProjects: 1, openComplaints: 1, streetLights: 14, waterPoints: 4 },
-  { id: 'ward-7', wardNumber: 7, wardName: 'Ward 07 - Kisan Mohalla', panchName: 'Rajesh Navare', panchContact: '+91 94XXXXXX07', population: 450, households: 105, activeProjects: 1, openComplaints: 3, streetLights: 15, waterPoints: 5 },
-  { id: 'ward-8', wardNumber: 8, wardName: 'Ward 08 - Bazar Chowk', panchName: 'Deepak Gautam', panchContact: '+91 98XXXXXX08', population: 475, households: 112, activeProjects: 1, openComplaints: 4, streetLights: 20, waterPoints: 5 },
-  { id: 'ward-9', wardNumber: 9, wardName: 'Ward 09 - Talab Para', panchName: 'Sunita Patle', panchContact: '+91 98XXXXXX09', population: 365, households: 85, activeProjects: 1, openComplaints: 2, streetLights: 11, waterPoints: 4 },
-  { id: 'ward-10', wardNumber: 10, wardName: 'Ward 10 - Naya Jivnara', panchName: 'Manoj Patel', panchContact: '+91 98XXXXXX10', population: 395, households: 92, activeProjects: 1, openComplaints: 2, streetLights: 13, waterPoints: 4 }
+  { id: 'ward-1', wardNumber: 1, wardName: 'Ward 01 - Patel Mohalla', panchName: 'Ramesh Patle', panchContact: '+91 98XXXXXX01', population: 195, households: 46, activeProjects: 2, openComplaints: 3, streetLights: 9, waterPoints: 3 },
+  { id: 'ward-2', wardNumber: 2, wardName: 'Ward 02 - Shanti Nagar', panchName: 'Anita Navare', panchContact: '+91 98XXXXXX02', population: 205, households: 48, activeProjects: 1, openComplaints: 2, streetLights: 10, waterPoints: 3 },
+  { id: 'ward-3', wardNumber: 3, wardName: 'Ward 03 - Kranti Chowk', panchName: 'Mukesh Patel', panchContact: '+91 98XXXXXX03', population: 185, households: 43, activeProjects: 1, openComplaints: 3, streetLights: 9, waterPoints: 3 },
+  { id: 'ward-4', wardNumber: 4, wardName: 'Ward 04 - Ambedkar Ward', panchName: 'Rekha Patel', panchContact: '+91 93XXXXXX04', population: 220, households: 51, activeProjects: 1, openComplaints: 3, streetLights: 11, waterPoints: 4 },
+  { id: 'ward-5', wardNumber: 5, wardName: 'Ward 05 - Nal-Jal Basti', panchName: 'Ashok Gadeshware', panchContact: '+91 98XXXXXX05', population: 200, households: 47, activeProjects: 2, openComplaints: 3, streetLights: 8, waterPoints: 4 },
+  { id: 'ward-6', wardNumber: 6, wardName: 'Ward 06 - School Para', panchName: 'Meena Lilhare', panchContact: '+91 98XXXXXX06', population: 180, households: 42, activeProjects: 1, openComplaints: 2, streetLights: 9, waterPoints: 3 },
+  { id: 'ward-7', wardNumber: 7, wardName: 'Ward 07 - Kisan Mohalla', panchName: 'Rajesh Navare', panchContact: '+91 94XXXXXX07', population: 210, households: 49, activeProjects: 0, openComplaints: 2, streetLights: 9, waterPoints: 3 },
+  { id: 'ward-8', wardNumber: 8, wardName: 'Ward 08 - Bazar Chowk', panchName: 'Deepak Gautam', panchContact: '+91 98XXXXXX08', population: 225, households: 52, activeProjects: 1, openComplaints: 3, streetLights: 12, waterPoints: 3 },
+  { id: 'ward-9', wardNumber: 9, wardName: 'Ward 09 - Talab Para', panchName: 'Sunita Patle', panchContact: '+91 98XXXXXX09', population: 175, households: 41, activeProjects: 2, openComplaints: 2, streetLights: 7, waterPoints: 3 },
+  { id: 'ward-10', wardNumber: 10, wardName: 'Ward 10 - Naya Jivnara', panchName: 'Manoj Patel', panchContact: '+91 98XXXXXX10', population: 185, households: 43, activeProjects: 1, openComplaints: 1, streetLights: 8, waterPoints: 3 }
 ];
 
 const maleNames = [

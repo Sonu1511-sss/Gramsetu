@@ -2,20 +2,8 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { DemoDataProvider } from './context/DemoDataContext';
 import { ToastProvider } from './hooks/useToast';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
-import { PublicLayout } from './layouts/PublicLayout';
 import { MainLayout } from './layouts/MainLayout';
-import { PublicHomePage } from './pages/public/PublicHomePage';
-import {
-  PublicAboutPage,
-  PublicContactPage,
-  PublicDirectoryPage,
-  PublicGalleryPage,
-  PublicGramSabhaPage,
-  PublicMembersPage,
-  PublicNoticesPage,
-  PublicSchemesPage,
-  PublicWorksPage
-} from './pages/public/PublicPages';
+import { useAuth } from './hooks/useAuth';
 import { LoginPage } from './pages/auth/LoginPage';
 import { DashboardPage } from './pages/dashboard/DashboardPage';
 import { AdminDashboard } from './pages/dashboard/AdminDashboard';
@@ -47,26 +35,18 @@ import { AuditLogsPage } from './pages/settings/AuditLogsPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
 import { SarpanchProfilePage } from './pages/profile/SarpanchProfilePage';
 
+function RootEntryRedirect() {
+  const { isAuthenticated } = useAuth();
+  return <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />;
+}
+
 export function App() {
   return (
     <DemoDataProvider>
       <ToastProvider>
         <Routes>
-          {/* Public Village Website Routes */}
-          <Route element={<PublicLayout />}>
-            <Route path="/" element={<PublicHomePage />} />
-            <Route path="/about" element={<PublicAboutPage />} />
-            <Route path="/public/members" element={<PublicMembersPage />} />
-            <Route path="/public/notices" element={<PublicNoticesPage />} />
-            <Route path="/public/schemes" element={<PublicSchemesPage />} />
-            <Route path="/public/works" element={<PublicWorksPage />} />
-            <Route path="/public/gram-sabha" element={<PublicGramSabhaPage />} />
-            <Route path="/public/directory" element={<PublicDirectoryPage />} />
-            <Route path="/public/gallery" element={<PublicGalleryPage />} />
-            <Route path="/public/contact" element={<PublicContactPage />} />
-          </Route>
-
-          {/* Demo Role Login Page */}
+          {/* Direct Demo Entry: Login First, Then Dashboard */}
+          <Route path="/" element={<RootEntryRedirect />} />
           <Route path="/login" element={<LoginPage />} />
 
           {/* Protected Role Portal & Admin Dashboard Routes */}

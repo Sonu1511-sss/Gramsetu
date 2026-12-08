@@ -97,7 +97,7 @@ export function GramInformerPage() {
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
-    const targetHouseholds = targetAudience === 'Selected wards' ? selectedWards.length * 95 : 978;
+    const targetHouseholds = targetAudience === 'Selected wards' ? selectedWards.length * 46 : 462;
     const newNotice: Notice = {
       id: `not-${Date.now()}`,
       title,

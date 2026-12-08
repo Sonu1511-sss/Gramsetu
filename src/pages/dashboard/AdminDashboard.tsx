@@ -95,12 +95,12 @@ export function AdminDashboard() {
 
   // Chart 1: Monthly Complaints
   const monthlyComplaintsData = [
-    { month: 'Jul', received: 14, resolved: 12 },
-    { month: 'Aug', received: 19, resolved: 17 },
-    { month: 'Sep', received: 16, resolved: 14 },
-    { month: 'Oct', received: 22, resolved: 19 },
-    { month: 'Nov', received: 18, resolved: 15 },
-    { month: 'Dec', received: totalComplaints > 20 ? 15 : totalComplaints, resolved: 10 }
+    { month: 'Jul', received: 6, resolved: 5 },
+    { month: 'Aug', received: 8, resolved: 7 },
+    { month: 'Sep', received: 5, resolved: 5 },
+    { month: 'Oct', received: 12, resolved: 10 },
+    { month: 'Nov', received: 18, resolved: 14 },
+    { month: 'Dec', received: totalComplaints > 20 ? 9 : totalComplaints, resolved: 6 }
   ];
 
   // Chart 2: Complaint Resolution Status
@@ -124,22 +124,22 @@ export function AdminDashboard() {
 
   // Chart 5: Monthly Expenditure (Sample)
   const monthlyExpenditureData = [
-    { month: 'Jul', spent: 420000 },
-    { month: 'Aug', spent: 680000 },
-    { month: 'Sep', spent: 590000 },
-    { month: 'Oct', spent: 840000 },
-    { month: 'Nov', spent: 760000 },
-    { month: 'Dec', spent: 626000 }
+    { month: 'Jul', spent: 240000 },
+    { month: 'Aug', spent: 385000 },
+    { month: 'Sep', spent: 410000 },
+    { month: 'Oct', spent: 490000 },
+    { month: 'Nov', spent: 456000 },
+    { month: 'Dec', spent: 330000 }
   ];
 
   // Chart 6: Citizen Registration Trends
   const citizenTrendData = [
     { month: 'Jul', citizens: 12 },
-    { month: 'Aug', citizens: 18 },
-    { month: 'Sep', citizens: 24 },
-    { month: 'Oct', citizens: 19 },
-    { month: 'Nov', citizens: 15 },
-    { month: 'Dec', citizens: Math.max(12, citizens.length - 88) }
+    { month: 'Aug', citizens: 16 },
+    { month: 'Sep', citizens: 20 },
+    { month: 'Oct', citizens: 18 },
+    { month: 'Nov', citizens: 19 },
+    { month: 'Dec', citizens: Math.max(8, citizens.length - 85) }
   ];
 
   const approveNotice = (id: string, title: string) => {

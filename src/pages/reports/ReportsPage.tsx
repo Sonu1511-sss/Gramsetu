@@ -38,15 +38,27 @@ export function ReportsPage({ defaultReport = 'Complaint Report' }: { defaultRep
   const [statusFilter, setStatusFilter] = useState('All');
   const [dateFrom, setDateFrom] = useState('2026-01-01');
 
+  const toComparableTime = (raw: string) => {
+    if (!raw) return 0;
+    const ddmmyyyy = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(raw.trim());
+    if (ddmmyyyy) {
+      return new Date(Number(ddmmyyyy[3]), Number(ddmmyyyy[2]) - 1, Number(ddmmyyyy[1])).getTime();
+    }
+    const parsed = new Date(raw).getTime();
+    return Number.isNaN(parsed) ? 0 : parsed;
+  };
+
+  const fromTime = toComparableTime(dateFrom);
+
   const getRows = () => {
     switch (reportType) {
       case 'Citizen Registration Report':
         return citizens
-          .filter((c) => c.registrationDate >= dateFrom && (statusFilter === 'All' || c.verificationStatus === statusFilter))
+          .filter((c) => toComparableTime(c.registrationDate) >= fromTime && (statusFilter === 'All' || c.verificationStatus === statusFilter))
           .map((c) => ({ ID: c.id, Name: c.fullName, Ward: c.wardNumber, Occupation: c.occupation, Registered: c.registrationDate, Status: c.verificationStatus }));
       case 'Complaint Report':
         return complaints
-          .filter((c) => c.submittedDate >= dateFrom && (statusFilter === 'All' || c.status === statusFilter))
+          .filter((c) => toComparableTime(c.submittedDate) >= fromTime && (statusFilter === 'All' || c.status === statusFilter))
           .map((c) => ({ ID: c.id, Title: c.title, Category: c.category, Ward: c.ward, Date: c.submittedDate, Status: c.status }));
       case 'Ward-wise Report':
         return wards.map((w) => ({

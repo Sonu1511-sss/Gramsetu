@@ -57,8 +57,8 @@ export function FinancePage() {
   }));
 
   const fyComparisonData = [
-    { fy: 'FY 2024-25', sanctioned: 4200000, spent: 3950000 },
-    { fy: 'FY 2025-26', sanctioned: 5400000, spent: 4980000 },
+    { fy: 'FY 2024-25', sanctioned: 1950000, spent: 1820000 },
+    { fy: 'FY 2025-26', sanctioned: 2680000, spent: 2490000 },
     { fy: 'FY 2026-27 (Sample)', sanctioned: sanctionedTotal, spent: spentTotal }
   ];
 
@@ -147,7 +147,7 @@ export function FinancePage() {
               <BarChart data={schemeChartData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                 <XAxis dataKey="scheme" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `₹${(v / 100000).toFixed(0)}L`} />
+                <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `₹${(v / 100000).toFixed(1)}L`} />
                 <Tooltip formatter={(v: any) => formatCurrencyINR(v)} />
                 <Bar dataKey="sanctioned" name="Sanctioned" fill="#14532D" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="spent" name="Spent" fill="#F59E0B" radius={[4, 4, 0, 0]} />
@@ -163,7 +163,7 @@ export function FinancePage() {
               <BarChart data={wardSpendData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
                 <XAxis dataKey="ward" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `₹${(v / 100000).toFixed(0)}L`} />
+                <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `₹${(v / 100000).toFixed(1)}L`} />
                 <Tooltip formatter={(v: any) => formatCurrencyINR(v)} />
                 <Bar dataKey="spent" name="Spent" fill="#166534" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -179,7 +179,7 @@ export function FinancePage() {
             <AreaChart data={fyComparisonData}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
               <XAxis dataKey="fy" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `₹${(v / 100000).toFixed(0)}L`} />
+              <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `₹${(v / 100000).toFixed(1)}L`} />
               <Tooltip formatter={(v: any) => formatCurrencyINR(v)} />
               <Area type="monotone" dataKey="sanctioned" name="Sanctioned" stroke="#14532D" fill="#DCFCE7" />
               <Area type="monotone" dataKey="spent" name="Spent" stroke="#F59E0B" fill="#FEF3C7" />

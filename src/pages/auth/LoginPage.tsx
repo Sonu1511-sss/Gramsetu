@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import {
   Shield,
   Crown,
@@ -17,7 +17,6 @@ import {
   Store,
   Building2,
   ArrowRight,
-  Globe,
   CheckCircle2,
   ShieldCheck
 } from 'lucide-react';
@@ -51,10 +50,14 @@ const roleIcons: Record<UserRole, any> = {
 
 export function LoginPage() {
   const [categoryFilter, setCategoryFilter] = useState<'All' | 'Administration' | 'Field & Delivery' | 'Community' | 'Oversight'>('All');
-  const { loginWithRole } = useAuth();
+  const { isAuthenticated, loginWithRole } = useAuth();
   const { villageConfig, addAuditLog } = useDemoData();
   const { success } = useToast();
   const navigate = useNavigate();
+
+  if (isAuthenticated) {
+    return <Navigate to="/dashboard" replace />;
+  }
 
   const sp = villageConfig.sarpanchProfile;
 
@@ -86,18 +89,14 @@ export function LoginPage() {
             </div>
           </div>
 
-          <button
-            onClick={() => navigate('/')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition-colors"
-          >
-            <Globe className="w-3.5 h-3.5" />
-            <span>Public Village Website</span>
-          </button>
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-emerald-100 text-[11px] font-medium border border-white/15 shrink-0">
+            Interactive Demo Portal
+          </span>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10">
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
         {!SHOW_OTHER_DEMO_ROLES ? (
           /* Sarpanch-Only Login View */
           <div className="w-full max-w-md bg-white rounded-xl border border-[#E2E8F0] shadow-xs overflow-hidden">

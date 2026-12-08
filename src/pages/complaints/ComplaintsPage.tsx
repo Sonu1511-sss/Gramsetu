@@ -492,7 +492,7 @@ export function ComplaintsPage() {
                 <label className="block font-semibold mb-1">Description</label>
                 <textarea required rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Detailed problem description..." className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Category</label>
                   <select value={category} onChange={(e) => setCategory(e.target.value as ComplaintCategory)} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
@@ -508,7 +508,7 @@ export function ComplaintsPage() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Exact Location / Landmark</label>
                   <input required value={location} onChange={(e) => setLocation(e.target.value)} placeholder="e.g. Near Temple Lane" className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />

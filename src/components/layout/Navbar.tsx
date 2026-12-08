@@ -200,7 +200,7 @@ export function Navbar({ onToggleSidebar, onOpenSearch }: NavbarProps) {
             </button>
 
             {showNotifMenu && (
-              <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-lg border border-[#E2E8F0] z-50 animate-fade-in overflow-hidden">
+              <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-auto sm:mt-2 sm:w-96 bg-white rounded-xl shadow-lg border border-[#E2E8F0] z-50 animate-fade-in overflow-hidden">
                 <div className="px-4 py-3 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
                   <span className="text-xs font-semibold text-[#0F172A]">
                     Notifications ({unreadCount} Unread)

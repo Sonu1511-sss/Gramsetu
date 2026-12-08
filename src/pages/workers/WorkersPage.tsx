@@ -210,7 +210,7 @@ export function WorkersPage() {
 
       {showSubmit && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 border border-[#E2E8F0]">
+          <div className="bg-white rounded-xl max-w-md w-full p-6 border border-[#E2E8F0] max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-3 border-b border-[#E2E8F0] mb-4">
               <h3 className="text-base font-bold text-[#0F172A] flex items-center gap-2"><HardHat className="w-4 h-4 text-[#14532D]" /> Submit Daily Field Report</h3>
               <button onClick={() => setShowSubmit(false)}><X className="w-5 h-5 text-[#64748B]" /></button>
@@ -222,7 +222,7 @@ export function WorkersPage() {
                   {projects.map((p) => <option key={p.id} value={p.workId}>{p.workId} — {p.title}</option>)}
                 </select>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Workers Present</label>
                   <input type="number" min={1} value={workersPresentCount} onChange={(e) => setWorkersPresentCount(Number(e.target.value))} className="w-full p-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />

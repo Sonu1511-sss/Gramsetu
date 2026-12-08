@@ -22,9 +22,9 @@ export const mockNotices: Notice[] = [
     author: defaultSarpanchProfile.fullName,
     authorRole: 'Sarpanch',
     deliveryStats: {
-      targetedHouseholds: 978,
-      deliveredCount: 912,
-      acknowledgedCount: 685,
+      targetedHouseholds: 462,
+      deliveredCount: 432,
+      acknowledgedCount: 318,
       kotwarAssigned: 'Kamlesh Daharwal'
     }
   },
@@ -48,9 +48,9 @@ export const mockNotices: Notice[] = [
     author: 'Mahesh Nagpure',
     authorRole: 'Panchayat Secretary',
     deliveryStats: {
-      targetedHouseholds: 978,
-      deliveredCount: 890,
-      acknowledgedCount: 615,
+      targetedHouseholds: 462,
+      deliveredCount: 418,
+      acknowledgedCount: 286,
       kotwarAssigned: 'Kamlesh Daharwal'
     }
   },
@@ -74,9 +74,9 @@ export const mockNotices: Notice[] = [
     author: 'Savita Nagpure',
     authorRole: 'Sahayak Secretary',
     deliveryStats: {
-      targetedHouseholds: 978,
-      deliveredCount: 865,
-      acknowledgedCount: 590,
+      targetedHouseholds: 462,
+      deliveredCount: 405,
+      acknowledgedCount: 274,
       kotwarAssigned: 'Kamlesh Daharwal'
     }
   },
@@ -97,7 +97,7 @@ export const mockNotices: Notice[] = [
     isRead: false,
     author: 'Rekha Patel',
     authorRole: 'Ward Panch - Ward 04',
-    deliveryStats: { targetedHouseholds: 978, deliveredCount: 745, acknowledgedCount: 430 }
+    deliveryStats: { targetedHouseholds: 462, deliveredCount: 358, acknowledgedCount: 215 }
   },
   {
     id: 'not-5',
@@ -119,9 +119,9 @@ export const mockNotices: Notice[] = [
     author: 'Rajesh Navare',
     authorRole: 'Up-Sarpanch',
     deliveryStats: {
-      targetedHouseholds: 206,
-      deliveredCount: 206,
-      acknowledgedCount: 196,
+      targetedHouseholds: 98,
+      deliveredCount: 98,
+      acknowledgedCount: 92,
       kotwarAssigned: 'Kamlesh Daharwal'
     }
   },
@@ -144,7 +144,7 @@ export const mockNotices: Notice[] = [
     isRead: false,
     author: defaultSarpanchProfile.fullName,
     authorRole: 'Sarpanch',
-    deliveryStats: { targetedHouseholds: 540, deliveredCount: 518, acknowledgedCount: 418 }
+    deliveryStats: { targetedHouseholds: 260, deliveredCount: 245, acknowledgedCount: 198 }
   },
   {
     id: 'not-7',
@@ -164,9 +164,9 @@ export const mockNotices: Notice[] = [
     author: 'Savita Nagpure',
     authorRole: 'Sahayak Secretary',
     deliveryStats: {
-      targetedHouseholds: 978,
-      deliveredCount: 870,
-      acknowledgedCount: 610,
+      targetedHouseholds: 462,
+      deliveredCount: 412,
+      acknowledgedCount: 290,
       kotwarAssigned: 'Kamlesh Daharwal'
     }
   },
@@ -188,9 +188,9 @@ export const mockNotices: Notice[] = [
     author: 'Mahesh Nagpure',
     authorRole: 'Panchayat Secretary',
     deliveryStats: {
-      targetedHouseholds: 640,
-      deliveredCount: 605,
-      acknowledgedCount: 488,
+      targetedHouseholds: 310,
+      deliveredCount: 292,
+      acknowledgedCount: 234,
       kotwarAssigned: 'Kamlesh Daharwal'
     }
   },
@@ -211,7 +211,7 @@ export const mockNotices: Notice[] = [
     isRead: false,
     author: 'Sunita Patle',
     authorRole: 'Ward Panch - Ward 06',
-    deliveryStats: { targetedHouseholds: 320, deliveredCount: 302, acknowledgedCount: 224 }
+    deliveryStats: { targetedHouseholds: 145, deliveredCount: 136, acknowledgedCount: 102 }
   },
   {
     id: 'not-10',
@@ -230,7 +230,7 @@ export const mockNotices: Notice[] = [
     isRead: false,
     author: defaultSarpanchProfile.fullName,
     authorRole: 'Sarpanch',
-    deliveryStats: { targetedHouseholds: 978, deliveredCount: 820, acknowledgedCount: 540 }
+    deliveryStats: { targetedHouseholds: 462, deliveredCount: 390, acknowledgedCount: 256 }
   },
   {
     id: 'not-11',
@@ -249,7 +249,7 @@ export const mockNotices: Notice[] = [
     isRead: true,
     author: 'Dinesh Lilhare',
     authorRole: 'Gram Rojgar Sahayak',
-    deliveryStats: { targetedHouseholds: 978, deliveredCount: 710, acknowledgedCount: 425 }
+    deliveryStats: { targetedHouseholds: 462, deliveredCount: 342, acknowledgedCount: 205 }
   },
   {
     id: 'not-12',
@@ -269,9 +269,9 @@ export const mockNotices: Notice[] = [
     author: 'Mahesh Nagpure',
     authorRole: 'Panchayat Secretary',
     deliveryStats: {
-      targetedHouseholds: 720,
-      deliveredCount: 695,
-      acknowledgedCount: 530,
+      targetedHouseholds: 340,
+      deliveredCount: 326,
+      acknowledgedCount: 248,
       kotwarAssigned: 'Kamlesh Daharwal'
     }
   },
@@ -293,7 +293,7 @@ export const mockNotices: Notice[] = [
     author: 'Dinesh Lilhare',
     authorRole: 'Gram Rojgar Sahayak',
     deliveryStats: {
-      targetedHouseholds: 488,
+      targetedHouseholds: 235,
       deliveredCount: 0,
       acknowledgedCount: 0,
       kotwarAssigned: 'Kamlesh Daharwal'
@@ -316,7 +316,7 @@ export const mockNotices: Notice[] = [
     isRead: true,
     author: 'Rajesh Navare',
     authorRole: 'Up-Sarpanch',
-    deliveryStats: { targetedHouseholds: 302, deliveredCount: 280, acknowledgedCount: 195 }
+    deliveryStats: { targetedHouseholds: 142, deliveredCount: 134, acknowledgedCount: 96 }
   },
   {
     id: 'not-15',
@@ -335,6 +335,6 @@ export const mockNotices: Notice[] = [
     isRead: true,
     author: defaultSarpanchProfile.fullName,
     authorRole: 'Sarpanch',
-    deliveryStats: { targetedHouseholds: 214, deliveredCount: 0, acknowledgedCount: 0 }
+    deliveryStats: { targetedHouseholds: 95, deliveredCount: 0, acknowledgedCount: 0 }
   }
 ];

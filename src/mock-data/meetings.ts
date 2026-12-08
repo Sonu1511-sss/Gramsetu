@@ -13,7 +13,7 @@ export const mockMeetings: GramSabhaMeeting[] = [
     status: 'upcoming',
     chairperson: `${defaultSarpanchProfile.fullName} (Sarpanch)`,
     secretary: 'Mahesh Nagpure (Secretary)',
-    quorumRequired: 120,
+    quorumRequired: 65,
     actualAttendance: 0,
     agenda: [
       {
@@ -139,8 +139,8 @@ export const mockMeetings: GramSabhaMeeting[] = [
     status: 'completed',
     chairperson: defaultSarpanchProfile.fullName,
     secretary: 'Mahesh Nagpure',
-    quorumRequired: 120,
-    actualAttendance: 168,
+    quorumRequired: 65,
+    actualAttendance: 84,
     agenda: [
       {
         id: 'ag-6',
@@ -165,7 +165,7 @@ export const mockMeetings: GramSabhaMeeting[] = [
       {
         id: 'res-2',
         resolutionNumber: 'RES-OCT-01',
-        title: 'Sanction ₹8.50 Lakh for Ward 03 CC Road Construction (Demo)',
+        title: 'Sanction ₹3.40 Lakh for Ward 03 CC Road Construction (Demo)',
         decision: 'Passed Unanimously',
         responsiblePerson: 'Nitin Nagpure',
         deadline: '28/12/2026',
@@ -174,7 +174,7 @@ export const mockMeetings: GramSabhaMeeting[] = [
       {
         id: 'res-3',
         resolutionNumber: 'RES-OCT-02',
-        title: 'Sanction ₹6.20 Lakh for Government School Boundary Wall (Demo)',
+        title: 'Sanction ₹2.75 Lakh for Government School Boundary Wall (Demo)',
         decision: 'Passed Unanimously',
         responsiblePerson: 'Sunita Patle',
         deadline: '30/01/2027',
@@ -192,7 +192,7 @@ export const mockMeetings: GramSabhaMeeting[] = [
       }
     ],
     minutesSummary:
-      'Quorum achieved with 168 citizens (including 72 women). Social audit cleared without financial discrepancy; two priority infrastructure resolutions passed unanimously under chairpersonship of Nehal T S Gautam.',
+      'Quorum achieved with 84 citizens (including 36 women). Social audit cleared without financial discrepancy; two priority infrastructure resolutions passed unanimously under chairpersonship of Nehal T S Gautam.',
     documentName: 'Minutes_GramSabha_02Oct2026_Demo.pdf',
     attendeesList: [
       { id: 'at-9', name: defaultSarpanchProfile.fullName, ward: 1, role: 'Sarpanch', attended: true },
@@ -212,14 +212,14 @@ export const mockMeetings: GramSabhaMeeting[] = [
     status: 'completed',
     chairperson: defaultSarpanchProfile.fullName,
     secretary: 'Mahesh Nagpure',
-    quorumRequired: 120,
-    actualAttendance: 215,
+    quorumRequired: 65,
+    actualAttendance: 112,
     agenda: [
       {
         id: 'ag-8',
         order: 1,
         title: 'Rainwater Harvesting & Pond Bund Tree Plantation',
-        description: 'Plant 350 saplings around Talab Para and Naya Jivnara road.',
+        description: 'Plant 180 saplings around Talab Para and Naya Jivnara road.',
         proposedBy: 'Meena Lilhare'
       }
     ],
@@ -238,7 +238,7 @@ export const mockMeetings: GramSabhaMeeting[] = [
     actionItems: [
       {
         id: 'act-5',
-        task: 'Complete 350 sapling plantation around Jivnara Talab & Naya Jivnara',
+        task: 'Complete 180 sapling plantation around Jivnara Talab & Naya Jivnara',
         assignedTo: 'Dinesh Lilhare',
         deadline: '30/08/2026',
         priority: 'Medium',
@@ -246,7 +246,7 @@ export const mockMeetings: GramSabhaMeeting[] = [
       }
     ],
     minutesSummary:
-      'Strong community turnout (215 residents). Approved sanitation compost infrastructure under Swachh Bharat Mission and monsoon green village plantation.',
+      'Strong community turnout (112 residents). Approved sanitation compost infrastructure under Swachh Bharat Mission and monsoon green village plantation.',
     documentName: 'Minutes_GramSabha_15Aug2026_Demo.pdf',
     attendeesList: [
       { id: 'at-13', name: defaultSarpanchProfile.fullName, ward: 1, role: 'Sarpanch', attended: true },
@@ -264,8 +264,8 @@ export const mockMeetings: GramSabhaMeeting[] = [
     status: 'completed',
     chairperson: 'Rajesh Navare',
     secretary: 'Mahesh Nagpure',
-    quorumRequired: 100,
-    actualAttendance: 134,
+    quorumRequired: 60,
+    actualAttendance: 76,
     agenda: [
       {
         id: 'ag-9',

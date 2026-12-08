@@ -68,7 +68,7 @@ export function MainLayout() {
           }
         >
           <Home className="w-4 h-4" />
-          <span>Home</span>
+          <span>Dashboard</span>
         </NavLink>
         <NavLink
           to="/notices"

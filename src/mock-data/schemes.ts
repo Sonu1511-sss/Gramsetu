@@ -18,9 +18,9 @@ export const mockSchemes: Scheme[] = [
     requiredDocuments: ['Aadhaar Card', 'Samagra Family ID', 'Bank Passbook (DBT linked)', 'MGNREGA Job Card'],
     applicationProcess: 'Gram Sabha priority verification followed by CSC/Panchayat Secretary portal geo-tagging and sanction.',
     officialPortalUrl: 'https://pmayg.nic.in',
-    enrolledBeneficiaries: 164,
-    pendingApplications: 22,
-    sanctionedAmount: '₹1,96,80,000 (Demo)',
+    enrolledBeneficiaries: 68,
+    pendingApplications: 12,
+    sanctionedAmount: '₹81,60,000 (Demo)',
     isNew: true,
     isDemoContent: true
   },
@@ -32,7 +32,7 @@ export const mockSchemes: Scheme[] = [
     category: 'Agriculture',
     department: 'Ministry of Agriculture & Farmers Welfare (Demo Info)',
     description: 'Direct annual income support for small and marginal landholding farmer families to meet crop input expenses.',
-    benefits: '₹6,000 per year transferred directly to farmer bank accounts in three equal ₹2,000 installments (+ ₹4,000 state top-up where applicable).',
+    benefits: '₹6,000 per year transferred directly to farmer bank accounts in three equal ₹2,000 installments (+ state top-up where applicable).',
     eligibilityCriteria: [
       'Cultivable landholding family registered in revenue Khasra records',
       'Aadhaar e-KYC and land seeding completed',
@@ -41,9 +41,9 @@ export const mockSchemes: Scheme[] = [
     requiredDocuments: ['Land Record (Khasra / B1)', 'Aadhaar Card', 'Bank Account Passbook', 'Registered Mobile Number'],
     applicationProcess: 'Apply via CSC / Patwari verification and online e-KYC on PM-Kisan portal.',
     officialPortalUrl: 'https://pmkisan.gov.in',
-    enrolledBeneficiaries: 482,
-    pendingApplications: 14,
-    sanctionedAmount: '₹28,92,000 / yr (Demo)',
+    enrolledBeneficiaries: 218,
+    pendingApplications: 8,
+    sanctionedAmount: '₹13,08,000 / yr (Demo)',
     isDemoContent: true
   },
   {
@@ -62,8 +62,8 @@ export const mockSchemes: Scheme[] = [
     requiredDocuments: ['Aadhaar Card', 'Ration Card / Samagra ID', 'Registered Mobile OTP'],
     applicationProcess: 'Visit Panchayat CSC or Health Sub-Centre for instant biometric Golden Card generation.',
     officialPortalUrl: 'https://beneficiary.nha.gov.in',
-    enrolledBeneficiaries: 690,
-    pendingApplications: 28,
+    enrolledBeneficiaries: 345,
+    pendingApplications: 16,
     sanctionedAmount: 'Health Cover ₹5L/Family (Demo)',
     isDemoContent: true
   },
@@ -83,9 +83,9 @@ export const mockSchemes: Scheme[] = [
     requiredDocuments: ['Age Proof / Aadhaar', 'BPL / Samagra Card', 'Bank Passbook', '2 Passport Photos'],
     applicationProcess: 'Submit application at Gram Panchayat Bhawan for Secretary verification & Janpad sanction.',
     officialPortalUrl: 'https://nsap.nic.in',
-    enrolledBeneficiaries: 138,
-    pendingApplications: 7,
-    sanctionedAmount: '₹9,93,600 / yr (Demo)',
+    enrolledBeneficiaries: 74,
+    pendingApplications: 4,
+    sanctionedAmount: '₹5,32,800 / yr (Demo)',
     isDemoContent: true
   },
   {
@@ -104,9 +104,9 @@ export const mockSchemes: Scheme[] = [
     requiredDocuments: ['Aadhaar Card', 'Bank Account Details', 'Passport Photo', 'Family Samagra ID'],
     applicationProcess: 'Apply for Job Card through Gram Rojgar Sahayak (GRS) at Panchayat Bhawan.',
     officialPortalUrl: 'https://nrega.nic.in',
-    enrolledBeneficiaries: 410,
-    pendingApplications: 19,
-    sanctionedAmount: '₹42,50,000 Wages (Demo)',
+    enrolledBeneficiaries: 196,
+    pendingApplications: 11,
+    sanctionedAmount: '₹18,40,000 Wages (Demo)',
     isDemoContent: true
   },
   {
@@ -125,9 +125,9 @@ export const mockSchemes: Scheme[] = [
     requiredDocuments: ['Previous Marksheet', 'Bonafide Certificate', 'Income & Caste Certificate', 'Aadhaar-linked Bank Account'],
     applicationProcess: 'Online registration on State Scholarship Portal verified by institution.',
     officialPortalUrl: 'https://scholarships.gov.in',
-    enrolledBeneficiaries: 192,
-    pendingApplications: 15,
-    sanctionedAmount: '₹14,40,000 (Demo)',
+    enrolledBeneficiaries: 64,
+    pendingApplications: 9,
+    sanctionedAmount: '₹4,80,000 (Demo)',
     isNew: true,
     isDemoContent: true
   },
@@ -147,9 +147,9 @@ export const mockSchemes: Scheme[] = [
     requiredDocuments: ['Samagra ID (e-KYC completed)', 'Aadhaar Card', 'DBT-Enabled Bank Account'],
     applicationProcess: 'Verification at Panchayat CSC Desk & Gram Sabha enrollment camp.',
     officialPortalUrl: 'https://cmladlibahna.mp.gov.in',
-    enrolledBeneficiaries: 518,
-    pendingApplications: 11,
-    sanctionedAmount: '₹77,70,000 / yr (Demo)',
+    enrolledBeneficiaries: 246,
+    pendingApplications: 6,
+    sanctionedAmount: '₹36,90,000 / yr (Demo)',
     isDemoContent: true
   },
   {
@@ -168,9 +168,9 @@ export const mockSchemes: Scheme[] = [
     requiredDocuments: ['Khasra B1 Copy', 'Aadhaar Card', 'Bank Passbook', 'Quotation from Approved Dealer'],
     applicationProcess: 'Online application via MP Krishi / Farmer Welfare portal or Block Agriculture Officer.',
     officialPortalUrl: 'https://farmer.mp.gov.in',
-    enrolledBeneficiaries: 265,
-    pendingApplications: 18,
-    sanctionedAmount: '₹18,20,000 (Demo)',
+    enrolledBeneficiaries: 128,
+    pendingApplications: 10,
+    sanctionedAmount: '₹8,40,000 (Demo)',
     isDemoContent: true
   },
   {
@@ -189,8 +189,8 @@ export const mockSchemes: Scheme[] = [
     requiredDocuments: ['Aadhaar Card', 'School Marksheet', 'Passport Photos'],
     applicationProcess: 'Register at Panchayat Skill Desk or Career Guidance module on this portal.',
     officialPortalUrl: 'https://www.skillindiadigital.gov.in',
-    enrolledBeneficiaries: 84,
-    pendingApplications: 21,
+    enrolledBeneficiaries: 42,
+    pendingApplications: 12,
     sanctionedAmount: 'Free Certification (Demo)',
     isNew: true,
     isDemoContent: true
@@ -211,9 +211,9 @@ export const mockSchemes: Scheme[] = [
     requiredDocuments: ['Household Ref ID', 'Aadhaar Card of Head of Family'],
     applicationProcess: 'Automatic ward-wise coverage through Gram Panchayat Jal Samiti.',
     officialPortalUrl: 'https://jaljeevanmission.gov.in',
-    enrolledBeneficiaries: 810,
-    pendingApplications: 42,
-    sanctionedAmount: '₹64,00,000 Infra (Demo)',
+    enrolledBeneficiaries: 398,
+    pendingApplications: 24,
+    sanctionedAmount: '₹28,50,000 Infra (Demo)',
     isDemoContent: true
   }
 ];

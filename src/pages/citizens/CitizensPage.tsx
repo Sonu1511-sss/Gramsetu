@@ -353,7 +353,7 @@ export function CitizensPage() {
                 <label className="block font-semibold mb-1">Full Name</label>
                 <input required value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Mobile Number</label>
                   <input required value={mobile} onChange={(e) => setMobile(e.target.value)} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
@@ -367,7 +367,7 @@ export function CitizensPage() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Occupation</label>
                   <select value={occupation} onChange={(e) => setOccupation(e.target.value as Citizen['occupation'])} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
@@ -385,7 +385,7 @@ export function CitizensPage() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Household Ref</label>
                   <input required value={householdRef} onChange={(e) => setHouseholdRef(e.target.value)} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg font-mono" />

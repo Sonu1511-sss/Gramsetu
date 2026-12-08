@@ -296,7 +296,7 @@ export function ProjectsPage() {
                 <label className="block font-semibold mb-1">Project Name</label>
                 <input required value={title} onChange={(e) => setTitle(e.target.value)} className="w-full p-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Category</label>
                   <select value={category} onChange={(e) => setCategory(e.target.value as ProjectCategory)} className="w-full p-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
@@ -310,7 +310,7 @@ export function ProjectsPage() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Estimated Cost (₹)</label>
                   <input type="number" value={estimatedCost} onChange={(e) => setEstimatedCost(Number(e.target.value))} className="w-full p-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
@@ -328,7 +328,7 @@ export function ProjectsPage() {
                   <input type="number" value={spentAmount} onChange={(e) => setSpentAmount(Number(e.target.value))} className="w-full p-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg" />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold mb-1">Progress ({progress}%)</label>
                   <input type="range" min={0} max={100} value={progress} onChange={(e) => setProgress(Number(e.target.value))} className="w-full accent-[#14532D]" />
